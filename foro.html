@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPU NEXUS Forum | Comunidad de Hardware y Tarjetas Gráficas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#06080d',
+                            900: '#0b0f19',
+                            800: '#111827',
+                            700: '#1e293b',
+                        },
+                        nvidia: '#76b900',
+                        amd: '#ed1c24',
+                        intel: '#0071c5',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-950 text-slate-200 font-sans antialiased selection:bg-cyan-500 selection:text-dark-950 overflow-x-hidden">
+
+    <!-- Fondo decorativo tecnológico (Grilla y luces ambientales idénticas a index.html) -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20"></div>
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-nvidia/15 rounded-full blur-[120px]"></div>
+        <div class="absolute top-1/3 -right-40 w-96 h-96 bg-amd/15 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-0 left-1/3 w-96 h-96 bg-intel/15 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Barra de Navegación Superior con Vínculo Directo a index.html -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-dark-950/85 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Logo + Enlace de regreso a index.html -->
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="flex items-center gap-3 group" title="Ir a la página principal (index.html)">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-nvidia via-intel to-amd p-[2px] shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                            <div class="w-full h-full bg-dark-900 rounded-[10px] flex items-center justify-center">
+                                <i data-lucide="cpu" class="w-5 h-5 text-cyan-400"></i>
+                            </div>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-extrabold text-lg sm:text-xl tracking-tight leading-none bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400">
+                                GPU<span class="text-cyan-400">NEXUS</span>
+                            </span>
+                            <span class="text-[10px] font-mono text-cyan-400 tracking-widest uppercase mt-0.5">FORUM</span>
+                        </div>
+                    </a>
+
+                    <!-- Navegación entre páginas del repositorio GitHub -->
+                    <nav class="hidden md:flex items-center gap-2 ml-4 pl-4 border-l border-slate-800">
+                        <a href="index.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-dark-900 hover:bg-dark-800 border border-slate-800 hover:border-slate-700 transition-all">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-cyan-400"></i>
+                            Inicio & Comparador
+                        </a>
+                        <a href="foro.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-cyan-400 bg-cyan-500/10 border border-cyan-500/30">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                            Comunidad / Foro
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Buscador rápido en Desktop -->
+                <div class="hidden lg:block relative w-80">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="desktop-search" placeholder="Buscar hilos, RTX 5070 Ti, drivers..." 
+                        class="w-full pl-10 pr-4 py-2 bg-dark-900 border border-slate-700/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors">
+                </div>
+
+                <!-- Acciones Derecha -->
+                <div class="flex items-center gap-2.5">
+                    <a href="index.html" class="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 border border-slate-700 text-xs font-semibold text-slate-200">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        <span>Inicio</span>
+                    </a>
+
+                    <button id="btn-new-thread" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-dark-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition-all">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Nuevo Hilo</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Superior de Bienvenida y Ruta -->
+    <div class="relative z-10 bg-dark-900/60 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-400 mb-1">
+                    <a href="index.html" class="hover:text-cyan-400 transition-colors">index.html</a>
+                    <span>/</span>
+                    <span class="text-cyan-400">foro.html</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                    Comunidad Técnica de Tarjetas Gráficas
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                    Debates sobre arquitectura, perfiles de undervolt, benchmarks reales, drivers y recomendaciones de compra.
+                </p>
+            </div>
+
+            <!-- Selector rápido de Perfil de Usuario Activo (Simulado) -->
+            <div class="flex items-center gap-3 bg-dark-950/90 border border-slate-800 rounded-2xl px-3.5 py-2 self-start sm:self-auto">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-nvidia to-cyan-500 flex items-center justify-center font-mono font-bold text-xs text-dark-950">
+                    TU
+                </div>
+                <div class="text-xs">
+                    <div class="font-bold text-white flex items-center gap-1.5">
+                        <span id="current-user-name">Invitado_PCMR</span>
+                        <button id="btn-edit-profile" class="text-slate-400 hover:text-cyan-400" title="Editar tu firma de hardware">
+                            <i data-lucide="edit-3" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                    <div id="current-user-rig" class="font-mono text-[10px] text-nvidia">Rig: RTX 5070 Ti • R7 9800X3D</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL (3 COLUMNAS EN DESKTOP) -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- COLUMNA IZQUIERDA: CATEGORÍAS Y FILTROS DE MARCA (3 cols) -->
+            <aside class="lg:col-span-3 space-y-6">
+                <!-- Buscador móvil -->
+                <div class="lg:hidden relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="mobile-search" placeholder="Buscar hilos, GPUs o etiquetas..." 
+                        class="w-full pl-10 pr-4 py-2.5 bg-dark-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <!-- Categorías -->
+                <div class="bg-dark-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                    <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400 px-2 mb-3">Categorías del Foro</h2>
+                    <nav id="category-list" class="space-y-1">
+                        <!-- Generado por JS -->
+                    </nav>
+                </div>
+
+                <!-- Filtro por Fabricante -->
+                <div class="bg-dark-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                    <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400 px-2 mb-3">Filtrar por Ecosistema</h2>
+                    <div id="brand-filter-list" class="grid grid-cols-2 gap-2">
+                        <button data-brand="ALL" class="brand-chip active px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-dark-950 text-center transition-all">
+                            Todos
+                        </button>
+                        <button data-brand="NVIDIA" class="brand-chip px-3 py-2 rounded-xl text-xs font-semibold bg-dark-800 text-slate-300 border border-slate-700 hover:border-nvidia flex items-center justify-center gap-1.5 transition-all">
+                            <span class="w-2 h-2 rounded-full bg-nvidia"></span> NVIDIA
+                        </button>
+                        <button data-brand="AMD" class="brand-chip px-3 py-2 rounded-xl text-xs font-semibold bg-dark-800 text-slate-300 border border-slate-700 hover:border-amd flex items-center justify-center gap-1.5 transition-all">
+                            <span class="w-2 h-2 rounded-full bg-amd"></span> AMD
+                        </button>
+                        <button data-brand="INTEL" class="brand-chip px-3 py-2 rounded-xl text-xs font-semibold bg-dark-800 text-slate-300 border border-slate-700 hover:border-intel flex items-center justify-center gap-1.5 transition-all">
+                            <span class="w-2 h-2 rounded-full bg-intel"></span> Intel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Enlace rápido al Comparador de index.html -->
+                <div class="bg-gradient-to-br from-dark-800 to-dark-900 border border-cyan-500/30 rounded-2xl p-5 shadow-lg">
+                    <div class="flex items-center gap-2 text-cyan-400 font-mono text-xs font-bold mb-2">
+                        <i data-lucide="scale" class="w-4 h-4"></i>
+                        HERRAMIENTA VINCULADA
+                    </div>
+                    <h3 class="text-sm font-bold text-white mb-1.5">¿Dudas entre dos modelos?</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Usa nuestro comparador técnico lado a lado y el asistente de presupuesto en la página principal.
+                    </p>
+                    <a href="index.html#catalogo" class="w-full py-2.5 px-3 rounded-xl bg-dark-950 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-2 transition-colors">
+                        <span>Abrir Comparador GPU</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    </a>
+                </div>
+            </aside>
+
+            <!-- COLUMNA CENTRAL: FEED DE HILOS (6 cols) -->
+            <section class="lg:col-span-6 space-y-5">
+                <!-- Barra de Ordenación y Estado -->
+                <div class="bg-dark-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-1.5 overflow-x-auto" id="sort-tabs">
+                        <button data-sort="recent" class="sort-tab active px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-dark-950 transition-all whitespace-nowrap">
+                            Más recientes
+                        </button>
+                        <button data-sort="top" class="sort-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-dark-800 transition-all whitespace-nowrap">
+                            Más votados
+                        </button>
+                        <button data-sort="replies" class="sort-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-dark-800 transition-all whitespace-nowrap">
+                            Más debatidos
+                        </button>
+                        <button data-sort="unsolved" class="sort-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-dark-800 transition-all whitespace-nowrap">
+                            Sin resolver
+                        </button>
+                    </div>
+
+                    <span id="threads-counter" class="text-xs font-mono text-slate-400 px-2">
+                        0 hilos
+                    </span>
+                </div>
+
+                <!-- Lista de Hilos -->
+                <div id="threads-container" class="space-y-4">
+                    <!-- Inyectado por JS -->
+                </div>
+
+                <!-- Estado vacío -->
+                <div id="empty-threads" class="hidden bg-dark-900/60 border border-slate-800 rounded-2xl p-12 text-center">
+                    <i data-lucide="message-square-off" class="w-12 h-12 text-slate-600 mx-auto mb-3"></i>
+                    <h3 class="text-base font-bold text-white">No hay hilos que coincidan con tu filtro</h3>
+                    <p class="text-xs text-slate-400 mt-1">Prueba cambiando la categoría o crea el primer hilo sobre este tema.</p>
+                    <button id="btn-reset-forum-filters" class="mt-4 px-4 py-2 rounded-xl bg-cyan-500 text-dark-950 font-bold text-xs hover:bg-cyan-400">
+                        Mostrar todos los hilos
+                    </button>
+                </div>
+            </section>
+
+            <!-- COLUMNA DERECHA: WIDGETS DE COMUNIDAD Y GITHUB (3 cols) -->
+            <aside class="lg:col-span-3 space-y-6">
+                
+                <!-- Widget: Estadísticas de la Comunidad -->
+                <div class="bg-dark-900/90 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        Estado de la Comunidad
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2 text-center font-mono">
+                        <div class="bg-dark-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <div id="stat-threads" class="text-base font-extrabold text-white">0</div>
+                            <div class="text-[10px] text-slate-400">Hilos</div>
+                        </div>
+                        <div class="bg-dark-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <div id="stat-replies" class="text-base font-extrabold text-cyan-400">0</div>
+                            <div class="text-[10px] text-slate-400">Respuestas</div>
+                        </div>
+                        <div class="bg-dark-950/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-base font-extrabold text-nvidia">148</div>
+                            <div class="text-[10px] text-slate-400">Online</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Widget: GPUs más debatidas de la semana -->
+                <div class="bg-dark-900/90 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="flame" class="w-4 h-4 text-orange-400"></i>
+                        GPUs Tendencia
+                    </h3>
+                    <div id="trending-gpus" class="space-y-3">
+                        <!-- Generado por JS -->
+                    </div>
+                </div>
+
+                <!-- Widget: Guía de Vinculación en Repositorio GitHub -->
+                <div class="bg-dark-900/90 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                            <i data-lucide="git-branch" class="w-4 h-4 text-cyan-400"></i>
+                            Repo GitHub Pages
+                        </h3>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">v1.0</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Estructura recomendada en la raíz de tu repositorio para enlazar ambas páginas:
+                    </p>
+                    <div class="bg-dark-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] text-slate-300 space-y-1">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="folder" class="w-3.5 h-3.5 text-cyan-400"></i>
+                            <span>tu-repositorio/</span>
+                        </div>
+                        <div class="pl-4 flex items-center gap-2 text-slate-400">
+                            <span>├──</span>
+                            <a href="index.html" class="text-nvidia hover:underline">index.html</a>
+                            <span class="text-[10px]">(Guía/Comparador)</span>
+                        </div>
+                        <div class="pl-4 flex items-center gap-2 text-slate-400">
+                            <span>└──</span>
+                            <span class="text-cyan-400 font-bold">foro.html</span>
+                            <span class="text-[10px]">(Este foro)</span>
+                        </div>
+                    </div>
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+                            <span>Enlace para añadir en <code class="text-slate-200">index.html</code>:</span>
+                            <button id="btn-copy-snippet" class="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> Copiar
+                            </button>
+                        </div>
+                        <pre id="github-link-snippet" class="bg-dark-950 border border-slate-800 rounded-xl p-2.5 font-mono text-[10px] text-cyan-300 overflow-x-auto select-all">&lt;a href="foro.html"&gt;Foro Comunidad&lt;/a&gt;</pre>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- MODAL 1: CREAR NUEVO HILO -->
+    <div id="modal-new-thread" class="fixed inset-0 z-50 hidden">
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('modal-new-thread')"></div>
+        <div class="fixed inset-x-4 top-8 bottom-8 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-2xl bg-dark-900 border border-slate-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10">
+            <div class="px-6 py-4 bg-dark-950 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                    <i data-lucide="pen-square" class="w-5 h-5 text-cyan-400"></i>
+                    Crear Nuevo Hilo en el Foro
+                </h3>
+                <button onclick="closeModal('modal-new-thread')" class="p-2 rounded-xl bg-dark-800 hover:bg-slate-700 text-slate-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-new-thread" class="p-6 overflow-y-auto space-y-4 flex-1">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Título del debate o consulta *</label>
+                    <input type="text" id="input-thread-title" required maxlength="120" placeholder="Ej: ¿Merece la pena pasar de una RTX 3080 a una RTX 5070 Ti para 1440p 240Hz?"
+                        class="w-full px-4 py-2.5 bg-dark-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Categoría *</label>
+                        <select id="input-thread-category" class="w-full px-3 py-2.5 bg-dark-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="Comparativas y Compras">Comparativas y Compras</option>
+                            <option value="Soporte Técnico y Drivers">Soporte Técnico y Drivers</option>
+                            <option value="Overclocking y Undervolt">Overclocking y Undervolt</option>
+                            <option value="Noticias y Rumores">Noticias y Rumores</option>
+                            <option value="IA Local y VRAM">IA Local y VRAM</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Ecosistema *</label>
+                        <select id="input-thread-brand" class="w-full px-3 py-2.5 bg-dark-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="NVIDIA">NVIDIA GeForce</option>
+                            <option value="AMD">AMD Radeon</option>
+                            <option value="INTEL">Intel Arc</</html>option>
+                            <option value="GENERAL">General / Multi-GPU</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Modelo GPU (Etiqueta)</label>
+                        <input type="text" id="input-thread-gpu" placeholder="Ej: RTX 5070 Ti, RX 9070..."
+                            class="w-full px-3 py-2.5 bg-dark-950 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Detalles del mensaje *</label>
+                    <textarea id="input-thread-body" required rows="5" placeholder="Describe tu equipo (CPU, fuente, resolución de monitor) o comparte tus pruebas y temperaturas..."
+                        class="w-full px-4 py-3 bg-dark-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeModal('modal-new-thread')" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-dark-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20">
+                        Publicar Hilo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: VISTA DETALLADA DE UN HILO Y RESPUESTAS -->
+    <div id="modal-thread-detail" class="fixed inset-0 z-50 hidden">
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('modal-thread-detail')"></div>
+        <div class="fixed inset-x-3 top-6 bottom-6 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-4xl bg-dark-900 border border-slate-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10">
+            <!-- Cabecera del Modal -->
+            <div class="px-6 py-4 bg-dark-950 border-b border-slate-800 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-400 truncate">
+                    <span id="detail-category-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-400">Categoría</span>
+                    <span>•</span>
+                    <span id="detail-gpu-tag" class="text-slate-300">GPU</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-toggle-solved" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5">
+                        <!-- Estado resuelto dinámico -->
+                    </button>
+                    <button onclick="closeModal('modal-thread-detail')" class="p-2 rounded-xl bg-dark-800 hover:bg-slate-700 text-slate-300">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cuerpo scrollable con Post Original + Respuestas -->
+            <div id="thread-detail-scroll" class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Se rellena dinámicamente con JS -->
+            </div>
+
+            <!-- Caja de Nueva Respuesta fija abajo -->
+            <form id="form-new-reply" class="p-4 bg-dark-950 border-t border-slate-800 flex flex-col sm:flex-row gap-3">
+                <input type="text" id="input-reply-body" required placeholder="Escribe tu respuesta, consejo técnico o resultados..."
+                    class="flex-1 px-4 py-2.5 bg-dark-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-dark-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    Responder
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: EDITAR PERFIL / RIG DEL USUARIO -->
+    <div id="modal-profile" class="fixed inset-0 z-50 hidden">
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('modal-profile')"></div>
+        <div class="fixed inset-x-4 top-1/4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-md bg-dark-900 border border-slate-700 rounded-3xl shadow-2xl p-6 z-10 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-white">Tu Perfil y Firma de Hardware</h3>
+                <button onclick="closeModal('modal-profile')" class="p-1.5 rounded-lg bg-dark-800 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="form-profile" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Nombre de usuario</label>
+                    <input type="text" id="input-profile-name" required maxlength="24"
+                        class="w-full px-3.5 py-2 bg-dark-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Tu Rig / Tarjeta Gráfica</label>
+                    <input type="text" id="input-profile-rig" required maxlength="40" placeholder="Ej: RTX 5080 • Ryzen 7 9800X3D"
+                        class="w-full px-3.5 py-2 bg-dark-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-dark-950 font-bold text-xs sm:text-sm">
+                    Guardar Perfil
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-dark-950 border-t border-slate-800/80 py-10 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="text-slate-300 hover:text-cyan-400 font-bold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+                    GPU NEXUS
+                </a>
+                <span>•</span>
+                <span>Foro Comunitario (<code class="text-slate-400">foro.html</code>)</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="index.html#arquitectura" class="hover:text-slate-300">Arquitectura</a>
+                <a href="index.html#catalogo" class="hover:text-slate-300">Comparador</a>
+                <a href="index.html#recomendador" class="hover:text-slate-300">Recomendador</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT DE LA APLICACIÓN DEL FORO -->
+    <script>
+        // ==========================================
+        // 1. DATOS INICIALES DEL FORO (2026)
+        // ==========================================
+        const CATEGORIES = [
+            { id: 'ALL', name: 'Todos los hilos', icon: 'layers' },
+            { id: 'Comparativas y Compras', name: 'Comparativas y Compras', icon: 'scale' },
+            { id: 'Overclocking y Undervolt', name: 'Overclocking y Undervolt', icon: 'gauge' },
+            { id: 'Soporte Técnico y Drivers', name: 'Soporte Técnico y Drivers', icon: 'wrench' },
+            { id: 'Noticias y Rumores', name: 'Noticias y Rumores', icon: 'newspaper' },
+            { id: 'IA Local y VRAM', name: 'IA Local y VRAM', icon: 'brain-circuit' }
+        ];
+
+        const DEFAULT_THREADS = [
+            {
+                id: 't-101',
+                title: 'Guía definitiva de Undervolt para RTX 5070 Ti y RTX 5080: -75W con el 99% de rendimiento',
+                category: 'Overclocking y Undervolt',
+                brand: 'NVIDIA',
+                gpuTag: 'RTX 5080 / 5070 Ti',
+                author: 'VRM_Master',
+                authorRig: 'RTX 5080 FE • 9800X3D',
+                createdAt: 'Hace 2 horas',
+                timestamp: Date.now() - 7200000,
+                votes: 84,
+                userVote: 0,
+                solved: true,
+                body: 'Tras probar varias curvas en MSI Afterburner con arquitectura Blackwell, he conseguido estabilizar mi RTX 5080 a 2790 MHz @ 0.915V.\n\nEn Cyberpunk 2077 con Path Tracing y DLSS 4 el consumo baja de 345W a 268W, reduciendo la temperatura del núcleo en 7°C y dejando los ventiladores prácticamente inaudibles al 38%. ¿Qué voltajes estáis logrando vosotros con memoria GDDR7 +1200 MHz?',
+                replies: [
+                    {
+                        id: 'r-1',
+                        author: 'SilentBuild_ES',
+                        authorRig: 'RTX 5070 Ti • i5-14600K',
+                        createdAt: 'Hace 1 hora',
+                        isSolution: true,
+                        body: '¡Confirmado en mi 5070 Ti! Con 2750 MHz @ 0.900V y +1000 MHz en las memorias GDDR7 paso de 290W a 215W en carga máxima sin perder ni un solo FPS en 3DMark Steel Nomad.'
+                    },
+                    {
+                        id: 'r-2',
+                        author: 'KikoTech',
+                        authorRig: 'RTX 4070 Super • R5 7600',
+                        createdAt: 'Hace 38 min',
+                        isSolution: false,
+                        body: 'Qué locura la eficiencia de esta generación cuando se afina la curva de voltaje. Guardado para cuando dé el salto.'
+                    }
+                ]
+            },
+            {
+                id: 't-102',
+                title: '¿RX 8800 XT (16GB) o RTX 5070 (12GB) para monitor 1440p 180Hz? Mismo precio en tienda',
+                category: 'Comparativas y Compras',
+                brand: 'AMD',
+                gpuTag: 'RX 8800 XT vs RTX 5070',
+                author: 'AlexValencia',
+                authorRig: 'GTX 1080 Ti • R7 5700X3D',
+                createdAt: 'Hace 5 horas',
+                timestamp: Date.now() - 18000000,
+                votes: 62,
+                userVote: 0,
+                solved: true,
+                body: 'Llevo aguantando con mi querida 1080 Ti desde 2017 y toca jubilarla. Ambos modelos rondan los 649€ ahora mismo. Juego sobre todo a shooters competitivos, simuladores de conducción y algún AAA puntual. Me preocupa que los 12GB de la 5070 se queden cortos en 2 o 3 años frente a los 16GB de RDNA 4, pero DLSS 4 me tienta mucho.',
+                replies: [
+                    {
+                        id: 'r-3',
+                        author: 'RadeonEnthusiast',
+                        authorRig: 'RX 8800 XT • R7 7800X3D',
+                        createdAt: 'Hace 4 horas',
+                        isSolution: true,
+                        body: 'Si vas a aguantar la gráfica otros 5-6 años como hiciste con la 1080 Ti, los 16GB de la RX 8800 XT te van a dar mucha más tranquilidad en texturas Ultra a 1440p. Además FSR 4 ya usa reescalado por IA y ha recortado muchísimo la distancia con DLSS.'
+                    },
+                    {
+                        id: 'r-4',
+                        author: 'PixelRay',
+                        authorRig: 'RTX 5070 • R5 9600X',
+                        createdAt: 'Hace 3 horas',
+                        isSolution: false,
+                        body: 'Para simuladores de conducción (iRacing, ACC) NVIDIA sigue teniendo ventaja en VR y triple monitor, pero si juegas en un único monitor 1440p la 8800 XT rinde un 12-15% más en rasterización.'
+                    }
+                ]
+            },
+            {
+                id: 't-103',
+                title: 'Intel Arc B580 Battlemage en equipo secundario con Linux y codificación AV1: impresiones tras 1 mes',
+                category: 'Soporte Técnico y Drivers',
+                brand: 'INTEL',
+                gpuTag: 'Intel Arc B580 12GB',
+                author: 'LinuxKernel_Dev',
+                authorRig: 'Arc B580 • i5-12400F',
+                createdAt: 'Hace 9 horas',
+                timestamp: Date.now() - 32400000,
+                votes: 45,
+                userVote: 0,
+                solved: false,
+                body: 'La monté por 285€ para edición de vídeo en DaVinci Resolve, streaming AV1 y gaming casual en 1080p/1440p. Recordad activar sí o sí Resizable BAR en la BIOS o el rendimiento cae un 30%. Con el kernel moderno el soporte Mesa va finísimo, aunque en un par de juegos antiguos DX11 tuve que usar DXVK.',
+                replies: [
+                    {
+                        id: 'r-5',
+                        author: 'StreamCreator',
+                        authorRig: 'Arc B580 • R5 5600',
+                        createdAt: 'Hace 6 horas',
+                        isSolution: false,
+                        body: 'El motor multimedia dual de Intel por menos de 300€ no tiene rival. Exportar 4K H.265 10-bit 4:2:2 vuela comparado con tarjetas mucho más caras.'
+                    }
+                ]
+            },
+            {
+                id: 't-104',
+                title: 'Ejecutando modelos LLM de 32B y Flux en local: ¿Mejor 1x RTX 5090 (32GB) o 2x RTX 3090 usadas?',
+                category: 'IA Local y VRAM',
+                brand: 'NVIDIA',
+                gpuTag: 'RTX 5090 32GB',
+                author: 'TensorFlow_Lab',
+                authorRig: 'RTX 4090 • Threadripper',
+                createdAt: 'Hace 1 día',
+                timestamp: Date.now() - 86400000,
+                votes: 93,
+                userVote: 0,
+                solved: false,
+                body: 'Estoy montando una estación de trabajo para inferencia local con Ollama / vLLM y generación de imágenes. Una RTX 5090 me da 32GB GDDR7 con 1,792 GB/s de ancho de banda en un solo slot PCIe, mientras que dos 3090 me dan 48GB combinados pero requieren fuente de 1200W y generan muchísimo calor. ¿Alguien ha medido tokens/segundo reales en FP4?',
+                replies: [
+                    {
+                        id: 'r-6',
+                        author: 'DeepLearn_MAD',
+                        authorRig: 'RTX 5090 • R9 9950X',
+                        createdAt: 'Hace 19 horas',
+                        isSolution: false,
+                        body: 'El soporte nativo FP4 en Blackwell duplica la velocidad frente a Ada y triplica a Ampere. Si los modelos caben en 32GB (casi todos los cuantizados Q4/Q6 de 32B-34B caben holgados), la 5090 es muchísimo más rápida y sencilla de mantener.'
+                    }
+                ]
+            },
+            {
+                id: 't-105',
+                title: 'Micro-tirones (stuttering) al activar Frame Generation en juegos Unreal Engine 5 — Posible solución',
+                category: 'Soporte Técnico y Drivers',
+                brand: 'GENERAL',
+                gpuTag: 'DLSS / FSR Frame Gen',
+                author: 'FrameTimeHunter',
+                authorRig: 'RX 7800 XT • R7 7700',
+                createdAt: 'Hace 2 días',
+                timestamp: Date.now() - 172800000,
+                votes: 37,
+                userVote: 0,
+                solved: true,
+                body: 'Notaba picos en la gráfica de frametime cada pocos segundos al usar generación de fotogramas teniendo un monitor G-Sync/FreeSync de 165Hz. Al parecer, si los FPS generados superan los 165Hz del monitor, se desactiva el VRR y aparece tearing/stutter.',
+                replies: [
+                    {
+                        id: 'r-7',
+                        author: 'ReflexPro',
+                        authorRig: 'RTX 4070 Ti • i7-13700K',
+                        createdAt: 'Hace 1 día',
+                        isSolution: true,
+                        body: 'Exacto: activa V-Sync desde el panel de control de la GPU (nunca dentro del juego) y limita los FPS a 158 FPS (3-4 por debajo del refresco máximo). Con Reflex / Anti-Lag 2 activado la latencia se mantiene baja y el frametime queda plano como una tabla.'
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. GESTIÓN DE ESTADO Y LOCALSTORAGE
+        // ==========================================
+        const STORAGE_KEY = 'gpunexus_forum_threads_v1';
+        const PROFILE_KEY = 'gpunexus_forum_profile_v1';
+
+        let threads = [];
+        let userProfile = {
+            name: 'Invitado_PCMR',
+            rig: 'RTX 5070 Ti • R7 9800X3D'
+        };
+
+        const forumState = {
+            category: 'ALL',
+            brand: 'ALL',
+            sort: 'recent',
+            search: '',
+            activeThreadId: null
+        };
+
+        function loadData() {
+            const savedThreads = localStorage.getItem(STORAGE_KEY);
+            if (savedThreads) {
+                try {
+                    threads = JSON.parse(savedThreads);
+                } catch (e) {
+                    threads = [...DEFAULT_THREADS];
+                }
+            } else {
+                threads = [...DEFAULT_THREADS];
+                saveThreads();
+            }
+
+            const savedProfile = localStorage.getItem(PROFILE_KEY);
+            if (savedProfile) {
+                try {
+                    userProfile = JSON.parse(savedProfile);
+                } catch (e) {}
+            }
+            updateProfileUI();
+        }
+
+        function saveThreads() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+        }
+
+        function saveProfile() {
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
+            updateProfileUI();
+        }
+
+        function updateProfileUI() {
+            document.getElementById('current-user-name').textContent = userProfile.name;
+            document.getElementById('current-user-rig').textContent = `Rig: ${userProfile.rig}`;
+        }
+
+        // ==========================================
+        // 3. UTILIDADES VISUALES Y TEMAS DE MARCA
+        // ==========================================
+        function getBrandStyle(brand) {
+            switch (brand) {
+                case 'NVIDIA':
+                    return {
+                        badge: 'bg-nvidia/15 text-nvidia border-nvidia/40',
+                        dot: 'bg-nvidia',
+                        borderHover: 'hover:border-nvidia/60'
+                    };
+                case 'AMD':
+                    return {
+                        badge: 'bg-amd/15 text-amd border-amd/40',
+                        dot: 'bg-amd',
+                        borderHover: 'hover:border-amd/60'
+                    };
+                case 'INTEL':
+                    return {
+                        badge: 'bg-intel/15 text-blue-400 border-intel/40',
+                        dot: 'bg-intel',
+                        borderHover: 'hover:border-intel/60'
+                    };
+                default:
+                    return {
+                        badge: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/40',
+                        dot: 'bg-cyan-400',
+                        borderHover: 'hover:border-cyan-500/60'
+                    };
+            }
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-dark-800 border border-cyan-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2.5 transition-all duration-300';
+            toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 shrink-0"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // 4. RENDERIZADO DE CATEGORÍAS Y WIDGETS
+        // ==========================================
+        function renderCategories() {
+            const nav = document.getElementById('category-list');
+            nav.innerHTML = CATEGORIES.map(cat => {
+                const count = cat.id === 'ALL' 
+                    ? threads.length 
+                    : threads.filter(t => t.category === cat.id).length;
+                const isActive = forumState.category === cat.id;
+
+                return `
+                    <button onclick="selectCategory('${cat.id}')" 
+                        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${isActive ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-bold' : 'text-slate-300 hover:bg-dark-800 hover:text-white'}">
+                        <span class="flex items-center gap-2.5 truncate">
+                            <i data-lucide="${cat.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-cyan-400' : 'text-slate-400'}"></i>
+                            <span class="truncate">${cat.name}</span>
+                        </span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-cyan-500/20 text-cyan-300' : 'bg-dark-950 text-slate-500'}">
+                            ${count}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderSidebarWidgets() {
+            // Estadísticas
+            const totalThreads = threads.length;
+            const totalReplies = threads.reduce((acc, t) => acc + t.replies.length, 0);
+            document.getElementById('stat-threads').textContent = totalThreads;
+            document.getElementById('stat-replies').textContent = totalReplies;
+
+            // GPUs tendencia
+            const trending = [
+                { name: 'RTX 5070 Ti 16GB', brand: 'NVIDIA', mentions: 42 },
+                { name: 'RX 8800 XT 16GB', brand: 'AMD', mentions: 36 },
+                { name: 'RTX 5080 16GB', brand: 'NVIDIA', mentions: 29 },
+                { name: 'Intel Arc B580 12GB', brand: 'INTEL', mentions: 21 }
+            ];
+
+            document.getElementById('trending-gpus').innerHTML = trending.map((item, idx) => {
+                const style = getBrandStyle(item.brand);
+                return `
+                    <button onclick="quickSearchGpu('${item.name.split(' ')[1]}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-dark-950/70 hover:bg-dark-800 border border-slate-800/80 transition-colors text-left group">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-mono text-xs font-bold text-slate-500">#${idx + 1}</span>
+                            <span class="w-2 h-2 rounded-full ${style.dot} shrink-0"></span>
+                            <span class="text-xs font-semibold text-slate-200 group-hover:text-cyan-400 truncate">${item.name}</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400 shrink-0 ml-2">${item.mentions} posts</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. RENDERIZADO DEL FEED DE HILOS
+        // ==========================================
+        function renderThreads() {
+            const container = document.getElementById('threads-container');
+            const emptyEl = document.getElementById('empty-threads');
+            const counterEl = document.getElementById('threads-counter');
+
+            // Filtrado
+            let filtered = threads.filter(t => {
+                const matchCat = forumState.category === 'ALL' || t.category === forumState.category;
+                const matchBrand = forumState.brand === 'ALL' || t.brand === forumState.brand;
+                const q = forumState.search.toLowerCase().trim();
+                const matchSearch = !q || 
+                    t.title.toLowerCase().includes(q) || 
+                    t.body.toLowerCase().includes(q) || 
+                    (t.gpuTag && t.gpuTag.toLowerCase().includes(q)) ||
+                    t.author.toLowerCase().includes(q);
+                const matchUnsolved = forumState.sort !== 'unsolved' || !t.solved;
+                return matchCat && matchBrand && matchSearch && matchUnsolved;
+            });
+
+            // Ordenación
+            filtered.sort((a, b) => {
+                if (forumState.sort === 'top') return b.votes - a.votes;
+                if (forumState.sort === 'replies') return b.replies.length - a.replies.length;
+                return b.timestamp - a.timestamp; // 'recent' o 'unsolved'
+            });
+
+            counterEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'hilo' : 'hilos'}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            container.innerHTML = filtered.map(t => {
+                const style = getBrandStyle(t.brand);
+                const upActive = t.userVote === 1 ? 'text-cyan-400 bg-cyan-500/15 border-cyan-500/40' : 'text-slate-400 hover:text-white hover:bg-dark-800 border-transparent';
+                const downActive = t.userVote === -1 ? 'text-amd bg-amd/15 border-amd/40' : 'text-slate-400 hover:text-white hover:bg-dark-800 border-transparent';
+
+                return `
+                    <article class="bg-dark-900/95 border border-slate-800 ${style.borderHover} rounded-2xl p-4 sm:p-5 transition-all duration-200 shadow-lg flex gap-3.5 sm:gap-4">
+                        <!-- Columna de Votos -->
+                        <div class="flex flex-col items-center gap-1 shrink-0 pt-0.5">
+                            <button onclick="voteThread('${t.id}', 1)" class="p-1.5 rounded-lg border ${upActive} transition-colors" title="Votar positivo">
+                                <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                            </button>
+                            <span class="font-mono text-xs sm:text-sm font-extrabold ${t.userVote === 1 ? 'text-cyan-400' : (t.userVote === -1 ? 'text-amd' : 'text-slate-200')}">
+                                ${t.votes}
+                            </span>
+                            <button onclick="voteThread('${t.id}', -1)" class="p-1.5 rounded-lg border ${downActive} transition-colors" title="Votar negativo">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Contenido del Hilo -->
+                        <div class="flex-1 min-w-0">
+                            <!-- Metadatos superiores -->
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${style.badge}">
+                                    ${t.brand}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-dark-950 text-slate-300 border border-slate-800">
+                                    ${escapeHTML(t.category)}
+                                </span>
+                                ${t.gpuTag ? `
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-800/80 text-cyan-300">
+                                        #${escapeHTML(t.gpuTag)}
+                                    </span>
+                                ` : ''}
+                                ${t.solved ? `
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                                        <i data-lucide="check-circle" class="w-3 h-3"></i> Resuelto
+                                    </span>
+                                ` : ''}
+                            </div>
+
+                            <!-- Título clickeable -->
+                            <h2 onclick="openThreadDetail('${t.id}')" class="text-base sm:text-lg font-bold text-white hover:text-cyan-400 cursor-pointer leading-snug transition-colors">
+                                ${escapeHTML(t.title)}
+                            </h2>
+
+                            <!-- Extracto del cuerpo -->
+                            <p onclick="openThreadDetail('${t.id}')" class="text-xs sm:text-sm text-slate-400 mt-2 line-clamp-2 cursor-pointer leading-relaxed">
+                                ${escapeHTML(t.body)}
+                            </p>
+
+                            <!-- Pie del Hilo: Autor, Rig y Respuestas -->
+                            <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <div class="w-6 h-6 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center font-mono text-[10px] font-bold text-cyan-400 shrink-0">
+                                        ${escapeHTML(t.author.substring(0, 2).toUpperCase())}
+                                    </div>
+                                    <span class="font-semibold text-slate-300 truncate">${escapeHTML(t.author)}</span>
+                                    <span class="hidden sm:inline font-mono text-[10px] text-slate-500 bg-dark-950 px-2 py-0.5 rounded border border-slate-800/80 truncate">
+                                        ${escapeHTML(t.authorRig)}
+                                    </span>
+                                    <span class="text-slate-500">• ${t.createdAt}</span>
+                                </div>
+
+                                <button onclick="openThreadDetail('${t.id}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-dark-800 hover:bg-slate-700 text-slate-200 font-mono text-xs transition-colors">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                    <span>${t.replies.length} ${t.replies.length === 1 ? 'respuesta' : 'respuestas'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. INTERACCIONES: VOTAR, DETALLE Y RESPUESTAS
+        // ==========================================
+        function voteThread(threadId, dir) {
+            const thread = threads.find(t => t.id === threadId);
+            if (!thread) return;
+
+            if (thread.userVote === dir) {
+                // Quitar voto
+                thread.votes -= dir;
+                thread.userVote = 0;
+            } else {
+                // Cambiar o aplicar voto
+                thread.votes = thread.votes - thread.userVote + dir;
+                thread.userVote = dir;
+            }
+
+            saveThreads();
+            renderThreads();
+            if (forumState.activeThreadId === threadId) {
+                renderThreadDetailContent(thread);
+            }
+        }
+
+        function openThreadDetail(threadId) {
+            const thread = threads.find(t => t.id === threadId);
+            if (!thread) return;
+
+            forumState.activeThreadId = threadId;
+            document.getElementById('detail-category-badge').textContent = thread.category;
+            document.getElementById('detail-gpu-tag').textContent = thread.gpuTag || thread.brand;
+
+            updateSolvedButtonUI(thread);
+            renderThreadDetailContent(thread);
+
+            document.getElementById('modal-thread-detail').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function updateSolvedButtonUI(thread) {
+            const btn = document.getElementById('btn-toggle-solved');
+            if (thread.solved) {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center gap-1.5';
+                btn.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i><span>Resuelto</span>`;
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-dark-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5';
+                btn.innerHTML = `<i data-lucide="circle-dot" class="w-3.5 h-3.5"></i><span>Marcar Resuelto</span>`;
+            }
+        }
+
+        function renderThreadDetailContent(thread) {
+            const scrollContainer = document.getElementById('thread-detail-scroll');
+            const style = getBrandStyle(thread.brand);
+
+            scrollContainer.innerHTML = `
+                <!-- Post Principal -->
+                <div class="bg-dark-950/90 border border-slate-800 rounded-2xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center font-mono font-bold text-sm text-cyan-400">
+                                ${escapeHTML(thread.author.substring(0, 2).toUpperCase())}
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-white flex items-center gap-2">
+                                    <span>${escapeHTML(thread.author)}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono border ${style.badge}">${thread.brand}</span>
+                                </div>
+                                <div class="font-mono text-[11px] text-slate-400">${escapeHTML(thread.authorRig)} • ${thread.createdAt}</div>
+                            </div>
+                        </div>
+
+                        <!-- Votos en detalle -->
+                        <div class="flex items-center gap-1.5 bg-dark-900 border border-slate-800 rounded-xl px-2.5 py-1">
+                            <button onclick="voteThread('${thread.id}', 1)" class="p-1 ${thread.userVote === 1 ? 'text-cyan-400' : 'text-slate-400 hover:text-white'}">
+                                <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                            </button>
+                            <span class="font-mono text-xs font-bold text-white">${thread.votes}</span>
+                            <button onclick="voteThread('${thread.id}', -1)" class="p-1 ${thread.userVote === -1 ? 'text-amd' : 'text-slate-400 hover:text-white'}">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white leading-snug mb-3">
+                        ${escapeHTML(thread.title)}
+                    </h2>
+                    <div class="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+                        ${escapeHTML(thread.body)}
+                    </div>
+                </div>
+
+                <!-- Separador Respuestas -->
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400">
+                        Respuestas de la comunidad (${thread.replies.length})
+                    </h4>
+                </div>
+
+                <!-- Lista de Respuestas -->
+                <div class="space-y-3">
+                    ${thread.replies.length === 0 ? `
+                        <div class="text-center py-8 bg-dark-950/50 border border-slate-800/80 rounded-2xl text-xs text-slate-400">
+                            Aún no hay respuestas. ¡Sé el primero en aportar tu experiencia!
+                        </div>
+                    ` : thread.replies.map(r => `
+                        <div class="p-4 sm:p-5 rounded-2xl border ${r.isSolution ? 'bg-emerald-950/20 border-emerald-500/40' : 'bg-dark-950/60 border-slate-800'}">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-7 h-7 rounded-lg bg-dark-800 border border-slate-700 flex items-center justify-center font-mono text-[10px] font-bold text-slate-200">
+                                        ${escapeHTML(r.author.substring(0, 2).toUpperCase())}
+                                    </div>
+                                    <div>
+                                        <span class="text-xs font-bold text-white">${escapeHTML(r.author)}</span>
+                                        <span class="text-[10px] font-mono text-slate-400 ml-2">${escapeHTML(r.authorRig)}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    ${r.isSolution ? `
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center gap-1">
+                                            <i data-lucide="award" class="w-3 h-3"></i> Solución
+                                        </span>
+                                    ` : `
+                                        <button onclick="markReplyAsSolution('${thread.id}', '${r.id}')" class="text-[10px] font-mono text-slate-500 hover:text-emerald-400 transition-colors">
+                                            Marcar solución
+                                        </button>
+                                    `}
+                                    <span class="text-[11px] text-slate-500">${r.createdAt}</span>
+                                </div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+                                ${escapeHTML(r.body)}
+                            </p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function markReplyAsSolution(threadId, replyId) {
+            const thread = threads.find(t => t.id === threadId);
+            if (!thread) return;
+            thread.replies.forEach(r => {
+                r.isSolution = (r.id === replyId);
+            });
+            thread.solved = true;
+            saveThreads();
+            updateSolvedButtonUI(thread);
+            renderThreadDetailContent(thread);
+            renderThreads();
+            showToast('Respuesta marcada como solución.');
+        }
+
+        // ==========================================
+        // 7. FILTROS Y MODALES
+        // ==========================================
+        function selectCategory(catId) {
+            forumState.category = catId;
+            renderCategories();
+            renderThreads();
+        }
+
+        function quickSearchGpu(term) {
+            forumState.search = term;
+            document.getElementById('desktop-search').value = term;
+            document.getElementById('mobile-search').value = term;
+            renderThreads();
+            showToast(`Filtrando hilos relacionados con "${term}"`);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            if (modalId === 'modal-thread-detail') {
+                forumState.activeThreadId = null;
+            }
+        }
+
+        // ==========================================
+        // 8. INICIALIZACIÓN Y EVENT LISTENERS
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderCategories();
+            renderSidebarWidgets();
+            renderThreads();
+
+            // Buscadores
+            const handleSearch = (val) => {
+                forumState.search = val;
+                document.getElementById('desktop-search').value = val;
+                document.getElementById('mobile-search').value = val;
+                renderThreads();
+            };
+            document.getElementById('desktop-search').addEventListener('input', e => handleSearch(e.target.value));
+            document.getElementById('mobile-search').addEventListener('input', e => handleSearch(e.target.value));
+
+            // Filtro de marca
+            document.querySelectorAll('.brand-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.brand-chip').forEach(b => {
+                        b.classList.remove('active', 'bg-cyan-500', 'text-dark-950');
+                        b.classList.add('bg-dark-800', 'text-slate-300');
+                    });
+                    btn.classList.add('active', 'bg-cyan-500', 'text-dark-950');
+                    btn.classList.remove('bg-dark-800', 'text-slate-300');
+                    forumState.brand = btn.dataset.brand;
+                    renderThreads();
+                });
+            });
+
+            // Tabs de ordenación
+            document.querySelectorAll('.sort-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.sort-tab').forEach(b => {
+                        b.classList.remove('active', 'bg-cyan-500', 'text-dark-950');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('active', 'bg-cyan-500', 'text-dark-950');
+                    btn.classList.remove('text-slate-400');
+                    forumState.sort = btn.dataset.sort;
+                    renderThreads();
+                });
+            });
+
+            // Reiniciar filtros
+            document.getElementById('btn-reset-forum-filters').addEventListener('click', () => {
+                forumState.category = 'ALL';
+                forumState.brand = 'ALL';
+                forumState.sort = 'recent';
+                forumState.search = '';
+                document.getElementById('desktop-search').value = '';
+                document.getElementById('mobile-search').value = '';
+                renderCategories();
+                renderThreads();
+            });
+
+            // Modal Nuevo Hilo
+            document.getElementById('btn-new-thread').addEventListener('click', () => {
+                document.getElementById('modal-new-thread').classList.remove('hidden');
+            });
+
+            document.getElementById('form-new-thread').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('input-thread-title').value.trim();
+                const category = document.getElementById('input-thread-category').value;
+                const brand = document.getElementById('input-thread-brand').value;
+                const gpuTag = document.getElementById('input-thread-gpu').value.trim();
+                const body = document.getElementById('input-thread-body').value.trim();
+
+                if (!title || !body) return;
+
+                const newThread = {
+                    id: 't-' + Date.now(),
+                    title,
+                    category,
+                    brand,
+                    gpuTag: gpuTag || brand,
+                    author: userProfile.name,
+                    authorRig: userProfile.rig,
+                    createdAt: 'Ahora mismo',
+                    timestamp: Date.now(),
+                    votes: 1,
+                    userVote: 1,
+                    solved: false,
+                    body,
+                    replies: []
+                };
+
+                threads.unshift(newThread);
+                saveThreads();
+                renderCategories();
+                renderSidebarWidgets();
+                renderThreads();
+
+                e.target.reset();
+                closeModal('modal-new-thread');
+                showToast('¡Hilo publicado correctamente!');
+            });
+
+            // Nueva respuesta en detalle de hilo
+            document.getElementById('form-new-reply').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!forumState.activeThreadId) return;
+                const input = document.getElementById('input-reply-body');
+                const text = input.value.trim();
+                if (!text) return;
+
+                const thread = threads.find(t => t.id === forumState.activeThreadId);
+                if (!thread) return;
+
+                thread.replies.push({
+                    id: 'r-' + Date.now(),
+                    author: userProfile.name,
+                    authorRig: userProfile.rig,
+                    createdAt: 'Ahora mismo',
+                    isSolution: false,
+                    body: text
+                });
+
+                saveThreads();
+                input.value = '';
+                renderThreadDetailContent(thread);
+                renderSidebarWidgets();
+                renderThreads();
+                showToast('Respuesta añadida al hilo.');
+            });
+
+            // Toggle estado resuelto en detalle
+            document.getElementById('btn-toggle-solved').addEventListener('click', () => {
+                if (!forumState.activeThreadId) return;
+                const thread = threads.find(t => t.id === forumState.activeThreadId);
+                if (!thread) return;
+                thread.solved = !thread.solved;
+                saveThreads();
+                updateSolvedButtonUI(thread);
+                renderThreads();
+            });
+
+            // Modal Perfil
+            document.getElementById('btn-edit-profile').addEventListener('click', () => {
+                document.getElementById('input-profile-name').value = userProfile.name;
+                document.getElementById('input-profile-rig').value = userProfile.rig;
+                document.getElementById('modal-profile').classList.remove('hidden');
+            });
+
+            document.getElementById('form-profile').addEventListener('submit', (e) => {
+                e.preventDefault();
+                userProfile.name = document.getElementById('input-profile-name').value.trim() || 'Invitado_PCMR';
+                userProfile.rig = document.getElementById('input-profile-rig').value.trim() || 'PC Gamer';
+                saveProfile();
+                closeModal('modal-profile');
+                showToast('Perfil y firma de hardware actualizados.');
+            });
+
+            // Copiar snippet HTML para vincular desde index.html
+            document.getElementById('btn-copy-snippet').addEventListener('click', () => {
+                const snippet = '<a href="foro.html">Foro Comunidad</a>';
+                const tempInput = document.createElement('textarea');
+                tempInput.value = snippet;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('Código HTML copiado al portapapeles.');
+            });
+        });
+    </script>
+</body>
+</html>
