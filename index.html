@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚔️ Steam Quest - Tu Tienda RPG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-dark: #0a0a12;
+            --bg-panel: #1a1a2e;
+            --bg-card: #16213e;
+            --gold: #ffd700;
+            --gold-dim: #b8860b;
+            --red: #8b0000;
+            --green: #00ff41;
+            --text-light: #e0e0e0;
+            --text-dim: #a0a0b0;
+            --border-pixel: 4px solid var(--gold);
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 0, 0, 0.05) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(180deg, #1a1a2e 0%, #0a0a12 100%);
+            border-bottom: var(--border-pixel);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .logo {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: var(--gold);
+            text-shadow: 3px 3px 0 var(--red), 6px 6px 0 #000;
+            letter-spacing: 2px;
+        }
+
+        .logo span { color: var(--green); }
+
+        .search-bar input {
+            background: #0a0a12;
+            border: 3px solid var(--gold-dim);
+            color: var(--text-light);
+            padding: 10px 15px;
+            font-family: 'VT323', monospace;
+            font-size: 1.3rem;
+            width: 280px;
+            outline: none;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        nav {
+            background: var(--bg-panel);
+            padding: 15px 40px;
+            border-bottom: 2px solid var(--gold-dim);
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 88px;
+            z-index: 99;
+        }
+
+        nav a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.65rem;
+            padding: 8px 12px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        nav a:hover {
+            color: var(--gold);
+            border-color: var(--gold-dim);
+            background: rgba(255, 215, 0, 0.05);
+        }
+
+        main {
+            padding: 30px 40px 80px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .genre-section { margin-bottom: 60px; }
+
+        .genre-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            color: var(--gold);
+            border-bottom: 3px solid var(--gold-dim);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .genre-title .icon { font-size: 1.5rem; filter: drop-shadow(0 0 5px var(--gold)); }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border: 3px solid var(--gold-dim);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+            border-color: var(--gold);
+        }
+
+        /* NUEVO: Imagen oficial de Steam */
+        .card-image {
+            width: 100%;
+            height: 140px;
+            overflow: hidden;
+            border-bottom: 2px solid var(--gold-dim);
+            background: #000;
+            position: relative;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            image-rendering: pixelated; /* Toque retro */
+            filter: brightness(0.9) contrast(1.1);
+            transition: filter 0.2s;
+        }
+
+        .game-card:hover .card-image img {
+            filter: brightness(1.1) contrast(1.2);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #2a2a4e 100%);
+            padding: 15px;
+            border-bottom: 2px solid var(--gold-dim);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.75rem;
+            color: var(--gold);
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .score-badge {
+            background: var(--red);
+            color: var(--gold);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.6rem;
+            padding: 5px 8px;
+            border: 2px solid var(--gold);
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        .card-body {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .requirements {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-left: 3px solid var(--green);
+        }
+
+        .requirements strong { color: var(--green); }
+
+        .funny-review {
+            background: rgba(139, 0, 0, 0.15);
+            border: 1px dashed var(--red);
+            padding: 10px;
+            font-size: 1.1rem;
+            font-style: italic;
+            color: #ffb3b3;
+            position: relative;
+        }
+
+        .funny-review::before { content: '💬 "'; color: var(--gold); }
+        .funny-review::after { content: '"'; color: var(--gold); }
+
+        .card-footer {
+            padding: 15px;
+            border-top: 2px solid var(--gold-dim);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .price {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.9rem;
+            color: var(--gold);
+        }
+
+        .price.free { color: var(--green); }
+
+        .btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.55rem;
+            padding: 10px 14px;
+            border: 2px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .btn:hover { background: var(--gold); color: #000; }
+
+        .btn-demo { border-color: var(--green); color: var(--green); }
+        .btn-demo:hover { background: var(--green); color: #000; }
+
+        .btn-steam { border-color: #1b9ad6; color: #1b9ad6; }
+        .btn-steam:hover { background: #1b9ad6; color: #000; }
+
+        /* MODAL DEMO */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: var(--bg-panel);
+            border: 4px solid var(--gold);
+            padding: 20px;
+            max-width: 900px;
+            width: 95%;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--gold-dim);
+            padding-bottom: 10px;
+        }
+
+        .modal-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.9rem;
+            color: var(--gold);
+        }
+
+        .modal-close {
+            background: var(--red);
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .modal-close:hover { background: var(--gold); color: #000; }
+
+        #demo-container {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border: 2px solid var(--gold-dim);
+        }
+
+        .demo-hint {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            color: var(--text-dim);
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; flex-direction: column; align-items: flex-start; }
+            nav { top: 140px; padding: 10px 20px; gap: 12px; }
+            main { padding: 20px; }
+            .search-bar input { width: 100%; }
+            .game-grid { grid-template-columns: 1fr; }
+            .logo { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">⚔️ STEAM <span>QUEST</span></div>
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar juego..." oninput="filterGames()">
+    </div>
+</header>
+
+<nav>
+    <a href="#rpg">⚔️ RPG</a>
+    <a href="#accion">💥 Acción</a>
+    <a href="#estrategia">🧠 Estrategia</a>
+    <a href="#indie">🎨 Indie</a>
+    <a href="#aventura">🗺️ Aventura</a>
+    <a href="#simulacion">🏗️ Simulación</a>
+</nav>
+
+<main id="main-content"></main>
+
+<div class="modal-overlay" id="demoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title" id="demoTitle">🎮 DEMO</div>
+            <button class="modal-close" onclick="closeDemo()">✕ CERRAR</button>
+        </div>
+        <div id="demo-container"></div>
+        <p class="demo-hint" id="demoHint">⌨️ Usa las teclas indicadas · Demo temática generada para este juego</p>
+    </div>
+</div>
+
+<script>
+    // ==================== DATOS DE JUEGOS (con demoType asignado) ====================
+    const gamesData = [
+        // ===== RPG =====
+        { title: "Baldur's Gate 3", genre: "rpg", score: "96%", req: "i5-4690 / GTX 970 / 8 GB RAM", price: "59,99€", appid: "1086940", review: "Patear ardillas hasta la muerte. 10/10.", demoType: "turnbased", theme: 0xd4af37 },
+        { title: "Elden Ring", genre: "rpg", score: "94%", req: "i5-8400 / GTX 1060 3GB / 12 GB RAM", price: "59,99€", appid: "1245620", review: "Nunca me había sentido tan feliz muriendo.", demoType: "souls", theme: 0xc9a227 },
+        { title: "Cyberpunk 2077", genre: "rpg", score: "86%", req: "i7-6700 / GTX 1060 6GB / 12 GB RAM", price: "59,99€", appid: "1091500", review: "El mejor simulador de Barcelona.", demoType: "shooter", theme: 0x00ffff },
+        { title: "The Witcher 3: Wild Hunt", genre: "rpg", score: "98%", req: "i5-2500K / GTX 660 / 6 GB RAM", price: "29,99€", appid: "292030", review: "Le tiré un bebé a un horno. 10/10.", demoType: "souls", theme: 0xb8860b },
+        { title: "Skyrim Special Edition", genre: "rpg", score: "94%", req: "i5-750 / GTX 470 / 8 GB RAM", price: "39,99€", appid: "489830", review: "He comprado este juego 5 veces. Ayuda.", demoType: "adventure", theme: 0x5f9ea0 },
+        { title: "Persona 5 Royal", genre: "rpg", score: "97%", req: "i7-4790 / GTX 760 / 8 GB RAM", price: "59,99€", appid: "1687950", review: "Voy a suspender por culpa de un gato.", demoType: "turnbased", theme: 0xff0000 },
+        { title: "Divinity: Original Sin 2", genre: "rpg", score: "95%", req: "i5-2400 / GTX 550 Ti / 4 GB RAM", price: "44,99€", appid: "435150", review: "Maté a un NPC sin querer y ahora soy un criminal.", demoType: "turnbased", theme: 0x8b4513 },
+        { title: "Disco Elysium", genre: "rpg", score: "97%", req: "i5-7500 / GTX 1050 / 8 GB RAM", price: "39,99€", appid: "632470", review: "Mi hígado me habla. Es mi mejor amigo.", demoType: "adventure", theme: 0x708090 },
+        { title: "The Blood of Dawnwalker", genre: "rpg", score: "94%", req: "i5-11400F / GTX 1060 / 16 GB RAM", price: "49,99€", appid: "2285350", review: "Ser un vampiro nunca fue tan cansado.", demoType: "souls", theme: 0x4b0082 },
+        { title: "Entropy", genre: "rpg", score: "94%", req: "i5-4460 / GTX 960 / 8 GB RAM", price: "24,99€", appid: "2315480", review: "Oscuro, retorcido y extrañamente adictivo.", demoType: "horror", theme: 0x2f4f4f },
+        { title: "Octopath Traveler 0", genre: "rpg", score: "84%", req: "i3-6100 / GTX 750 Ti / 8 GB RAM", price: "49,99€", appid: "2485380", review: "8 historias, 0 vida social.", demoType: "turnbased", theme: 0xdaa520 },
+        { title: "Kingdom Come: Deliverance II", genre: "rpg", score: "88%", req: "i5-8400 / GTX 1060 / 16 GB RAM", price: "59,99€", appid: "1771300", review: "Soy un campesino. Huelo mal. Es perfecto.", demoType: "souls", theme: 0x8b7355 },
+        { title: "Avowed", genre: "rpg", score: "82%", req: "i5-8400 / GTX 1070 / 16 GB RAM", price: "69,99€", appid: "2457220", review: "El cielo es raro y me gusta.", demoType: "adventure", theme: 0x00ced1 },
+        { title: "Like a Dragon: Infinite Wealth", genre: "rpg", score: "92%", req: "i5-3470 / GTX 960 / 8 GB RAM", price: "69,99€", appid: "2072450", review: "Kiryu no debería bailar. Pero baila.", demoType: "turnbased", theme: 0xff4500 },
+        { title: "Sea of Stars", genre: "rpg", score: "88%", req: "i5-2500K / GTX 660 / 8 GB RAM", price: "34,99€", appid: "1244090", review: "El RPG que mi yo de 12 años necesitaba.", demoType: "turnbased", theme: 0x4682b4 },
+        { title: "Chained Echoes", genre: "rpg", score: "91%", req: "i3-3210 / Intel HD 4000 / 4 GB RAM", price: "24,99€", appid: "1229240", review: "Hecho por una persona. Una. Increíble.", demoType: "turnbased", theme: 0x6a5acd },
+        { title: "Cassette Beasts", genre: "rpg", score: "90%", req: "i5-4460 / GTX 750 / 8 GB RAM", price: "19,99€", appid: "1321440", review: "Pokémon con cintas y existencialismo.", demoType: "turnbased", theme: 0xff69b4 },
+        { title: "Lies of P", genre: "rpg", score: "89%", req: "i5-8400 / GTX 1060 / 8 GB RAM", price: "59,99€", appid: "1627720", review: "Pinocho souls. Sí, has leído bien.", demoType: "souls", theme: 0x2e8b57 },
+
+        // ===== ACCIÓN =====
+        { title: "Hollow Knight: Silksong", genre: "accion", score: "90", req: "i3-2100 / GTX 560 / 4 GB RAM", price: "19,99€", appid: "1030300", review: "Team Cherry, gracias por tanto. Perdón por tan poco.", demoType: "platformer", theme: 0x87ceeb },
+        { title: "Hades", genre: "accion", score: "98%", req: "i3-2100 / GTX 650 / 4 GB RAM", price: "24,99€", appid: "1145360", review: "Mi padre me odia. Voy a matarlo. Otra vez.", demoType: "survivor", theme: 0xff6347 },
+        { title: "Dead Cells", genre: "accion", score: "96%", req: "i5-2500K / GTX 660 / 4 GB RAM", price: "24,99€", appid: "588650", review: "Muero. Me levanto. Muero. Es arte.", demoType: "platformer", theme: 0x556b2f },
+        { title: "Doom Eternal", genre: "accion", score: "91%", req: "i5-8400 / GTX 1060 6GB / 8 GB RAM", price: "39,99€", appid: "782330", review: "La velocidad del heavy metal hecha juego.", demoType: "shooter", theme: 0xff0000 },
+        { title: "Sekiro: Shadows Die Twice", genre: "accion", score: "95%", req: "i3-2100 / GTX 760 / 4 GB RAM", price: "59,99€", appid: "814380", review: "He muerto más que en la vida real.", demoType: "souls", theme: 0x8b0000 },
+        { title: "Devil May Cry 5", genre: "accion", score: "94%", req: "i5-4460 / GTX 760 / 8 GB RAM", price: "29,99€", appid: "601150", review: "El poder del estilo. Y del gato.", demoType: "souls", theme: 0xdc143c },
+        { title: "Mina the Hollower", genre: "accion", score: "92", req: "Intel Core 4th gen / Intel HD 5000 / 4 GB RAM", price: "19,99€", appid: "2070790", review: "Shovel Knight pero con látigo y magia.", demoType: "platformer", theme: 0xf4a460 },
+        { title: "Mullet Madjack", genre: "accion", score: "88", req: "2.4 GHz / GTX 970 / 8 GB RAM", price: "19,99€", appid: "2111190", review: "TikTok me mata. Literalmente.", demoType: "shooter", theme: 0xff1493 },
+        { title: "Armored Core VI", genre: "accion", score: "91%", req: "i5-8400 / GTX 1060 / 12 GB RAM", price: "59,99€", appid: "1888160", review: "Mechs gigantes. Explosiones. Felicidad.", demoType: "shooter", theme: 0x4682b4 },
+        { title: "Hi-Fi Rush", genre: "accion", score: "97%", req: "i5-7600 / GTX 1060 / 8 GB RAM", price: "29,99€", appid: "1817230", review: "Golpear al ritmo del rock. Terapia.", demoType: "souls", theme: 0xffa500 },
+        { title: "Ghost of Tsushima", genre: "accion", score: "93%", req: "i5-8600 / GTX 1060 / 8 GB RAM", price: "59,99€", appid: "2215430", review: "Me siento como un samurái. Pero malo.", demoType: "souls", theme: 0xb22222 },
+        { title: "Returnal", genre: "accion", score: "86%", req: "i5-8600 / GTX 1060 6GB / 16 GB RAM", price: "59,99€", appid: "1649240", review: "Bucle temporal. Estrés infinito. Adictivo.", demoType: "shooter", theme: 0x6a5acd },
+        { title: "Nioh 2", genre: "accion", score: "89%", req: "i5-4460 / GTX 760 / 6 GB RAM", price: "49,99€", appid: "1325200", review: "Souls japonés. Más difícil. Más raro.", demoType: "souls", theme: 0x8b4513 },
+        { title: "Phantom Blade Zero", genre: "accion", score: "Pendiente", req: "i7-8700K / GTX 1660 / 16 GB RAM", price: "59,99€", appid: "2254060", review: "66 días de vida. Los voy a gastar bien.", demoType: "souls", theme: 0x2f4f4f },
+        { title: "Ultrakill", genre: "accion", score: "98%", req: "i3-2100 / GTX 560 / 4 GB RAM", price: "19,99€", appid: "1229490", review: "Doom + Tony Hawk. Locura absoluta.", demoType: "shooter", theme: 0xffd700 },
+        { title: "Pizza Tower", genre: "accion", score: "99%", req: "i3-2100 / Intel HD 4000 / 4 GB RAM", price: "19,99€", appid: "2231450", review: "Wario Land con esteroides y ansiedad.", demoType: "platformer", theme: 0xffa500 },
+
+        // ===== ESTRATEGIA =====
+        { title: "Civilization VI", genre: "estrategia", score: "85%", req: "i3-2100 / GTX 450 / 4 GB RAM", price: "59,99€", appid: "289070", review: "Un turno más. Son las 4 AM.", demoType: "strategy", theme: 0xdaa520 },
+        { title: "Total War: Warhammer III", genre: "estrategia", score: "86", req: "i5-6600 / GTX 960 / 8 GB RAM", price: "59,99€", appid: "1142710", review: "Gestiono un imperio. Y lo pierdo. Otra vez.", demoType: "strategy", theme: 0x8b0000 },
+        { title: "Stellaris", genre: "estrategia", score: "87%", req: "i3-530 / GTX 460 / 4 GB RAM", price: "39,99€", appid: "281990", review: "He exterminado una galaxia. Sin querer.", demoType: "strategy", theme: 0x191970 },
+        { title: "Crusader Kings III", genre: "estrategia", score: "91%", req: "i5-6600K / GTX 960 / 8 GB RAM", price: "49,99€", appid: "1158310", review: "Mi caballo es rey. La vida es bella.", demoType: "strategy", theme: 0x800080 },
+        { title: "Into the Breach", genre: "estrategia", score: "93%", req: "i3-2100 / Intel HD 4000 / 4 GB RAM", price: "14,99€", appid: "590380", review: "Puzzle de mechs. Perfecto. Sin peros.", demoType: "puzzle", theme: 0x00bfff },
+        { title: "Slay the Spire", genre: "estrategia", score: "97%", req: "i3-2100 / Intel HD 4000 / 4 GB RAM", price: "24,99€", appid: "646570", review: "Solo una carta más. Solo una.", demoType: "puzzle", theme: 0x9370db },
+        { title: "Age of Empires IV", genre: "estrategia", score: "84%", req: "i5-3.6GHz / GTX 970 / 16 GB RAM", price: "39,99€", appid: "1466860", review: "Wololo. Eso es todo. Wololo.", demoType: "strategy", theme: 0xcd853f },
+        { title: "Anno 1800", genre: "estrategia", score: "82%", req: "i5-2500K / GTX 660 / 8 GB RAM", price: "59,99€", appid: "916440", review: "Economía, barcos y miedo a la quiebra.", demoType: "simulation", theme: 0x4682b4 },
+        { title: "XCOM 2", genre: "estrategia", score: "88%", req: "i3-2100 / GTX 560 / 4 GB RAM", price: "39,99€", appid: "268500", review: "95% de acierto. Fallo. Grito.", demoType: "strategy", theme: 0x556b2f },
+        { title: "Mewgenics", genre: "estrategia", score: "Mejor 2026", req: "8 GB RAM", price: "29,99€", appid: "2441730", review: "Crío gatos para la guerra. Soy un dios.", demoType: "strategy", theme: 0xff69b4 },
+        { title: "Battle Brothers", genre: "estrategia", score: "89%", req: "2 GB RAM / 1 GB VRAM", price: "29,99€", appid: "365360", review: "Mi banda de mercenarios murió. Otra vez.", demoType: "strategy", theme: 0x8b4513 },
+        { title: "Old World", genre: "estrategia", score: "86%", req: "i5-6400 / GTX 750 / 8 GB RAM", price: "39,99€", appid: "597180", review: "Civ pero con más drama familiar.", demoType: "strategy", theme: 0xd2b48c },
+        { title: "Frostpunk", genre: "estrategia", score: "89%", req: "i5-3450 / GTX 660 / 8 GB RAM", price: "29,99€", appid: "323190", review: "Soy un dictador por el bien común. Supongo.", demoType: "simulation", theme: 0x87ceeb },
+        { title: "They Are Billions", genre: "estrategia", score: "85%", req: "i5-2500K / GTX 660 / 8 GB RAM", price: "29,99€", appid: "644930", review: "Mi ciudad cayó en 3 minutos. Récord.", demoType: "strategy", theme: 0x696969 },
+        { title: "Dune: Spice Wars", genre: "estrategia", score: "80%", req: "i5-6500 / GTX 1050 / 8 GB RAM", price: "29,99€", appid: "1605220", review: "La especia debe fluir. Y mi paciencia.", demoType: "strategy", theme: 0xd2691e },
+        { title: "Songs of Conquest", genre: "estrategia", score: "88%", req: "i5-4460 / GTX 760 / 8 GB RAM", price: "24,99€", appid: "867210", review: "Heroes of Might and Magic pero moderno.", demoType: "strategy", theme: 0x6a5acd },
+
+        // ===== INDIE =====
+        { title: "Stardew Valley", genre: "indie", score: "98%", req: "2 GB RAM / 256 MB VRAM", price: "14,99€", appid: "413150", review: "Mi abuelo me dio una granja. Ahora soy esclavo.", demoType: "farming", theme: 0x32cd32 },
+        { title: "Celeste", genre: "indie", score: "97%", req: "2 GB RAM / Intel HD 4000", price: "19,99€", appid: "504230", review: "Salto, muero, lloro, salto. Terapia.", demoType: "platformer", theme: 0xff69b4 },
+        { title: "Undertale", genre: "indie", score: "96%", req: "2 GB RAM / 128 MB VRAM", price: "9,99€", appid: "391540", review: "Perdoné a todos. Soy buena persona.", demoType: "turnbased", theme: 0xffd700 },
+        { title: "Balatro", genre: "indie", score: "98%", req: "2 GB RAM", price: "14,99€", appid: "2379780", review: "Póker con comodines. Mi vida social ha muerto.", demoType: "puzzle", theme: 0xdc143c },
+        { title: "Vampire Survivors", genre: "indie", score: "98%", req: "1 GB RAM / 256 MB VRAM", price: "4,99€", appid: "1794680", review: "No hago nada y gano. Increíble.", demoType: "survivor", theme: 0x8b0000 },
+        { title: "Blue Prince", genre: "indie", score: "92", req: "4 GB RAM", price: "17,99€", appid: "2519710", review: "El puzzle más bonito que me ha roto el cerebro.", demoType: "puzzle", theme: 0x4682b4 },
+        { title: "Dreamcards", genre: "indie", score: "99%", req: "2 GB RAM", price: "8,49€", appid: "2632130", review: "Construyo el mazo mientras juego. Magia.", demoType: "puzzle", theme: 0x9370db },
+        { title: "OneShot", genre: "indie", score: "97%", req: "2 GB RAM", price: "9,99€", appid: "420530", review: "El juego sabe que estoy aquí. Socorro.", demoType: "adventure", theme: 0x2f4f4f },
+        { title: "Sheepy: A Short Adventure", genre: "indie", score: "99%", req: "2 GB RAM", price: "Gratis", appid: "2102320", review: "Corto, bonito y gratis. Perfecto.", demoType: "platformer", theme: 0x98fb98 },
+        { title: "Shelldiver", genre: "indie", score: "99%", req: "2 GB RAM", price: "4,99€", appid: "2713410", review: "Una tortuga con un negocio de medusas. Arte.", demoType: "adventure", theme: 0x00ced1 },
+        { title: "Librarian", genre: "indie", score: "95%", req: "2 GB RAM", price: "5,99€", appid: "2604530", review: "Ordeno libros. 3000 libros. Ayuda.", demoType: "puzzle", theme: 0xdaa520 },
+        { title: "Bills Must Be Paid", genre: "indie", score: "97%", req: "2 GB RAM", price: "6,99€", appid: "2673420", review: "Rompo huchas. La ansiedad me consume.", demoType: "simulation", theme: 0xffa500 },
+        { title: "Volkolak", genre: "indie", score: "92%", req: "4 GB RAM / GTX 750", price: "11,19€", appid: "2170310", review: "Hombre lobo eslavo. Muy oscuro. Muy bueno.", demoType: "horror", theme: 0x2f4f4f },
+        { title: "DISK-Y", genre: "indie", score: "90%", req: "1 GB RAM", price: "9,99€", appid: "2588730", review: "Parece de 1989. Funciona en una patata.", demoType: "puzzle", theme: 0x00ff00 },
+        { title: "Tail of Glory", genre: "indie", score: "85%", req: "2 GB RAM", price: "2,99€", appid: "2567230", review: "Una ardilla. Un misterio. Un clásico.", demoType: "adventure", theme: 0xcd853f },
+        { title: "Servant of the Lake", genre: "indie", score: "99%", req: "2 GB RAM", price: "5,99€", appid: "2698410", review: "Rusty Lake nunca decepciona. Nunca.", demoType: "puzzle", theme: 0x483d8b },
+
+        // ===== AVENTURA =====
+        { title: "Red Dead Redemption 2", genre: "aventura", score: "93%", req: "i5-2500K / GTX 770 2GB / 8 GB RAM", price: "59,99€", appid: "1174180", review: "Mi caballo ha muerto. No supero el duelo.", demoType: "adventure", theme: 0x8b4513 },
+        { title: "God of War", genre: "aventura", score: "94%", req: "i5-2500K / GTX 960 / 8 GB RAM", price: "49,99€", appid: "1593500", review: "Kratos es un padre. BOY. Increíble.", demoType: "souls", theme: 0xb22222 },
+        { title: "The Last of Us Part I", genre: "aventura", score: "89%", req: "i7-4770K / GTX 970 / 16 GB RAM", price: "59,99€", appid: "1888930", review: "Lloré. Mucho. No estoy bien.", demoType: "adventure", theme: 0x556b2f },
+        { title: "Death Stranding", genre: "aventura", score: "86%", req: "i5-3470 / GTX 1050 3GB / 8 GB RAM", price: "39,99€", appid: "1190460", review: "Caminar nunca fue tan raro ni tan bueno.", demoType: "adventure", theme: 0x708090 },
+        { title: "A Plague Tale: Requiem", genre: "aventura", score: "88%", req: "i5-4690K / GTX 970 / 16 GB RAM", price: "49,99€", appid: "1182900", review: "Ratas. Muchas ratas. Demasiadas ratas.", demoType: "horror", theme: 0x2f4f4f },
+        { title: "Uncharted: Legacy of Thieves", genre: "aventura", score: "88%", req: "i5-4430 / GTX 960 / 8 GB RAM", price: "49,99€", appid: "1659420", review: "Trepar y disparar. El sueño americano.", demoType: "platformer", theme: 0xdaa520 },
+        { title: "Horizon Zero Dawn", genre: "aventura", score: "86%", req: "i5-2500K / GTX 780 / 8 GB RAM", price: "49,99€", appid: "1151640", review: "Dinosaurios robots. Necesito decir más?", demoType: "souls", theme: 0xff6347 },
+        { title: "It Takes Two", genre: "aventura", score: "95%", req: "i3-2100 / GTX 660 / 8 GB RAM", price: "39,99€", appid: "1426210", review: "Juego cooperativo. Grité a mi pareja. 10/10.", demoType: "platformer", theme: 0xff69b4 },
+        { title: "Detroit: Become Human", genre: "aventura", score: "92%", req: "i5-2400 / GTX 660 / 8 GB RAM", price: "39,99€", appid: "1222140", review: "Soy un androide. Y he hecho llorar a mi novia.", demoType: "adventure", theme: 0x00bfff },
+        { title: "Life is Strange: True Colors", genre: "aventura", score: "89%", req: "i5-2400 / GTX 750 / 8 GB RAM", price: "39,99€", appid: "1462060", review: "Emociones a flor de piel. Y lágrimas.", demoType: "adventure", theme: 0xff69b4 },
+        { title: "Tunic", genre: "aventura", score: "90%", req: "i5-4460 / GTX 750 / 8 GB RAM", price: "29,99€", appid: "553420", review: "Un zorro. Un manual. Un misterio. Magia.", demoType: "puzzle", theme: 0x228b22 },
+        { title: "Outer Wilds", genre: "aventura", score: "93%", req: "i5-2300 / GTX 560 / 4 GB RAM", price: "24,99€", appid: "753640", review: "El espacio. El tiempo. La existencia. Lloro.", demoType: "adventure", theme: 0x191970 },
+        { title: "Subnautica", genre: "aventura", score: "91%", req: "i5-2500K / GTX 550 Ti / 4 GB RAM", price: "29,99€", appid: "264710", review: "Miedo al océano. Y a los peces gigantes.", demoType: "horror", theme: 0x008080 },
+        { title: "The Forgotten City", genre: "aventura", score: "92%", req: "i5-2500K / GTX 660 / 8 GB RAM", price: "24,99€", appid: "874260", review: "Bucle temporal en Roma. Filosofía y muerte.", demoType: "puzzle", theme: 0xdaa520 },
+        { title: "Pentiment", genre: "aventura", score: "91%", req: "i5-6500 / GTX 1050 / 8 GB RAM", price: "19,99€", appid: "1205520", review: "Monjes, arte y asesinatos. Perfecto.", demoType: "adventure", theme: 0x8b7355 },
+        { title: "Stray", genre: "aventura", score: "93%", req: "i5-2300 / GTX 780 / 8 GB RAM", price: "29,99€", appid: "1332010", review: "Soy un gato. Miau. GOTY.", demoType: "platformer", theme: 0xffa500 },
+
+        // ===== SIMULACIÓN =====
+        { title: "The Sims 4", genre: "simulacion", score: "80%", req: "i3-3220 / GTX 650 / 4 GB RAM", price: "Gratis", appid: "1222670", review: "Ahogué a mi sim. Me siento culpable.", demoType: "simulation", theme: 0x00ff7f },
+        { title: "Cities: Skylines II", genre: "simulacion", score: "75%", req: "i7-6700K / GTX 970 / 16 GB RAM", price: "49,99€", appid: "949230", review: "Mi ciudad quiebra. Como la vida real.", demoType: "simulation", theme: 0x4682b4 },
+        { title: "Farming Simulator 25", genre: "simulacion", score: "82%", req: "i5-8400 / GTX 1060 / 8 GB RAM", price: "39,99€", appid: "2300320", review: "Arar campos es mi nueva pasión.", demoType: "farming", theme: 0x32cd32 },
+        { title: "House Flipper 2", genre: "simulacion", score: "90%", req: "i5-4460 / GTX 760 / 8 GB RAM", price: "29,99€", appid: "1190970", review: "Limpio casas. Soy feliz. No preguntéis.", demoType: "simulation", theme: 0xdaa520 },
+        { title: "PowerWash Simulator", genre: "simulacion", score: "96%", req: "i5-4460 / GTX 760 / 8 GB RAM", price: "24,99€", appid: "1290000", review: "Limpio con agua a presión. Terapia pura.", demoType: "simulation", theme: 0x00bfff },
+        { title: "Planet Coaster 2", genre: "simulacion", score: "85%", req: "i5-6600 / GTX 1060 / 12 GB RAM", price: "49,99€", appid: "2216800", review: "Mi montaña rusa mata gente. Pero es bonita.", demoType: "simulation", theme: 0xff69b4 },
+        { title: "Two Point Museum", genre: "simulacion", score: "88%", req: "i5-4460 / GTX 760 / 8 GB RAM", price: "29,99€", appid: "2185060", review: "Gestiono un museo. Caos absoluto. Amor.", demoType: "simulation", theme: 0xdaa520 },
+        { title: "Supermarket Simulator", genre: "simulacion", score: "90%", req: "i3-6100 / GTX 750 / 8 GB RAM", price: "12,99€", appid: "2670630", review: "Repongo estanterías. Estrés y felicidad.", demoType: "simulation", theme: 0x00ff7f },
+        { title: "Car Mechanic Simulator 2021", genre: "simulacion", score: "89%", req: "i5-4460 / GTX 960 / 8 GB RAM", price: "19,99€", appid: "1190000", review: "Arreglo coches. Me siento útil. Increíble.", demoType: "simulation", theme: 0x696969 },
+        { title: "PC Building Simulator 2", genre: "simulacion", score: "85%", req: "i5-4460 / GTX 760 / 8 GB RAM", price: "24,99€", appid: "1533390", review: "Monto PCs. Las piezas no encajan. Grito.", demoType: "simulation", theme: 0x00bfff },
+        { title: "Train Sim World 5", genre: "simulacion", score: "78%", req: "i5-4690 / GTX 970 / 8 GB RAM", price: "39,99€", appid: "2731090", review: "Conduzco trenes. Llego tarde. Como en casa.", demoType: "racing", theme: 0x8b4513 },
+        { title: "Microsoft Flight Simulator 2024", genre: "simulacion", score: "83%", req: "i5-8400 / GTX 970 / 16 GB RAM", price: "69,99€", appid: "2537590", review: "Vuelo. Me estrello. La física es real.", demoType: "racing", theme: 0x87ceeb },
+        { title: "Euro Truck Simulator 2", genre: "simulacion", score: "97%", req: "i5-2500 / GTX 660 / 6 GB RAM", price: "19,99€", appid: "227300", review: "Conduzco camiones. Escucho radio. Paz.", demoType: "racing", theme: 0x4682b4 },
+        { title: "Ranch Simulator", genre: "simulacion", score: "86%", req: "i5-4460 / GTX 760 / 8 GB RAM", price: "19,99€", appid: "1354530", review: "Crío vacas. Soy un granjero. Feliz.", demoType: "farming", theme: 0x8b4513 },
+        { title: "Gas Station Simulator", genre: "simulacion", score: "88%", req: "i3-6100 / GTX 750 / 8 GB RAM", price: "14,99€", appid: "1223810", review: "Gasolinera. Clientes raros. Dinero. Amor.", demoType: "simulation", theme: 0xffa500 },
+        { title: "Internet Cafe Simulator 2", genre: "simulacion", score: "84%", req: "i5-4460 / GTX 760 / 8 GB RAM", price: "12,99€", appid: "1566410", review: "Gestiono un cibercafé. Caos y nostalgia.", demoType: "simulation", theme: 0x00bfff }
+    ];
+
+    // ==================== RENDERIZADO CON IMAGEN OFICIAL ====================
+    const genreNames = {
+        rpg: { name: "RPG", icon: "⚔️" },
+        accion: { name: "ACCIÓN", icon: "💥" },
+        estrategia: { name: "ESTRATEGIA", icon: "🧠" },
+        indie: { name: "INDIE", icon: "🎨" },
+        aventura: { name: "AVENTURA", icon: "🗺️" },
+        simulacion: { name: "SIMULACIÓN", icon: "🏗️" }
+    };
+
+    function renderGames() {
+        const main = document.getElementById('main-content');
+        main.innerHTML = '';
+
+        Object.keys(genreNames).forEach(genreKey => {
+            const genreGames = gamesData.filter(g => g.genre === genreKey);
+            if (genreGames.length === 0) return;
+
+            const section = document.createElement('section');
+            section.className = 'genre-section';
+            section.id = genreKey;
+
+            const title = document.createElement('h2');
+            title.className = 'genre-title';
+            title.innerHTML = `<span class="icon">${genreNames[genreKey].icon}</span> ${genreNames[genreKey].name} <span style="font-size:0.7rem;color:var(--text-dim);">(${genreGames.length} juegos)</span>`;
+            section.appendChild(title);
+
+            const grid = document.createElement('div');
+            grid.className = 'game-grid';
+
+            genreGames.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.dataset.title = game.title.toLowerCase();
+                card.dataset.genre = game.genre;
+
+                const scoreDisplay = game.score.includes('%') || game.score.includes('Pendiente') || game.score.includes('Mejor') ? game.score : game.score + '%';
+                const scoreColor = game.score.includes('9') ? 'var(--green)' : 'var(--gold)';
+                // URL oficial de la cabecera de Steam
+                const imageUrl = `https://cdn.akamai.steamstatic.com/steam/apps/${game.appid}/header.jpg`;
+
+                card.innerHTML = `
+                    <div class="card-image">
+                        <img src="${imageUrl}" alt="Portada de ${game.title}" loading="lazy" onerror="this.style.display='none'">
+                    </div>
+                    <div class="card-header">
+                        <div class="card-title">${game.title}</div>
+                        <div class="score-badge" style="background:${scoreColor};">${scoreDisplay}</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="requirements"><strong>Requisitos mínimos:</strong> ${game.req}</div>
+                        <div class="funny-review">${game.review}</div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="price ${game.price === 'Gratis' ? 'free' : ''}">${game.price}</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-demo" onclick="openDemo('${game.title.replace(/'/g, "\\'")}', '${game.demoType}', ${game.theme})">🎮 Demo</button>
+                            <a href="https://store.steampowered.com/app/${game.appid}/" target="_blank" class="btn btn-steam">Steam →</a>
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            section.appendChild(grid);
+            main.appendChild(section);
+        });
+    }
+
+    // ==================== BÚSQUEDA ====================
+    function filterGames() {
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.game-card');
+
+        cards.forEach(card => {
+            const title = card.dataset.title;
+            if (query === '' || title.includes(query)) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        document.querySelectorAll('.genre-section').forEach(section => {
+            const visibleCards = section.querySelectorAll('.game-card:not([style*="display: none"])');
+            section.style.display = visibleCards.length > 0 ? '' : 'none';
+        });
+    }
+
+    // ==================== SISTEMA DE DEMOS TEMÁTICAS ====================
+    let phaserGame = null;
+
+    // Cada tipo de demo tiene su propia función de creación y actualización.
+    // Se inyecta el nombre del juego y el color temático para personalizarla.
+
+    function openDemo(gameTitle, demoType, themeColor) {
+        document.getElementById('demoTitle').textContent = `🎮 DEMO: ${gameTitle}`;
+        document.getElementById('demoModal').classList.add('active');
+
+        // Actualizar la pista según el tipo de demo
+        const hintEl = document.getElementById('demoHint');
+        const hints = {
+            souls: "⚔️ Usa ← → para esquivar y pulsa ESPACIO para atacar cuando el enemigo esté cerca.",
+            shooter: "🔫 Usa ← → para moverte y ESPACIO para disparar a los enemigos.",
+            platformer: "🏃 Usa ← → para moverte y ESPACIO para saltar. Evita los pinchos.",
+            turnbased: "🎲 Pulsa 1 para ATACAR, 2 para MAGIA, 3 para CURAR. Derrota al enemigo.",
+            strategy: "🧠 Haz clic en el campo para colocar torres y detener a los enemigos.",
+            farming: "🌱 Haz clic en los surcos para plantar y espera a que crezcan. Luego pulsa ESPACIO para cosechar.",
+            simulation: "🏗️ Haz clic en el botón para generar recursos. Gestiona tu dinero.",
+            puzzle: "🧩 Haz clic en los bloques para emparejar colores y resolver el puzle.",
+            survivor: "🌀 Muévete con ← → ↑ ↓ para esquivar. Tus ataques son automáticos.",
+            horror: "🔦 Muévete con las flechas. Evita a los enemigos en la oscuridad.",
+            racing: "🏎️ Usa ← → para esquivar los obstáculos en la carretera.",
+            adventure: "🗺️ Muévete con las flechas y recoge los objetos brillantes."
+        };
+        hintEl.textContent = hints[demoType] || "⌨️ Usa las teclas indicadas para jugar.";
+
+        // Destruir instancia anterior
+        if (phaserGame) {
+            phaserGame.destroy(true);
+            phaserGame = null;
+        }
+
+        // Configuración base de Phaser
+        const config = {
+            type: Phaser.AUTO,
+            parent: 'demo-container',
+            width: 800,
+            height: 450,
+            backgroundColor: '#0a0a12',
+            pixelArt: true,
+            physics: {
+                default: 'arcade',
+                arcade: { gravity: { y: 300 }, debug: false }
+            },
+            scene: {
+                create: function() { createDemoScene.call(this, gameTitle, demoType, themeColor); },
+                update: function() { updateDemoScene.call(this, demoType); }
+            }
+        };
+
+        phaserGame = new Phaser.Game(config);
+    }
+
+    function createDemoScene(gameTitle, demoType, themeColor) {
+        const scene = this;
+        const w = 800, h = 450;
+
+        // Texto común: nombre del juego en la parte superior
+        scene.add.text(w/2, 20, gameTitle.toUpperCase(), {
+            fontFamily: 'Press Start 2P',
+            fontSize: '16px',
+            fill: '#ffd700',
+            stroke: '#000',
+            strokeThickness: 4
+        }).setOrigin(0.5);
+
+        // Fondo temático sutil
+        scene.cameras.main.setBackgroundColor(Phaser.Display.Color.IntegerToColor(themeColor).darken(80).rgba);
+
+        switch (demoType) {
+            case 'souls':
+                createSoulsDemo(scene, themeColor);
+                break;
+            case 'shooter':
+                createShooterDemo(scene, themeColor);
+                break;
+            case 'platformer':
+                createPlatformerDemo(scene, themeColor);
+                break;
+            case 'turnbased':
+                createTurnBasedDemo(scene, themeColor);
+                break;
+            case 'strategy':
+                createStrategyDemo(scene, themeColor);
+                break;
+            case 'farming':
+                createFarmingDemo(scene, themeColor);
+                break;
+            case 'simulation':
+                createSimulationDemo(scene, themeColor);
+                break;
+            case 'puzzle':
+                createPuzzleDemo(scene, themeColor);
+                break;
+            case 'survivor':
+                createSurvivorDemo(scene, themeColor);
+                break;
+            case 'horror':
+                createHorrorDemo(scene, themeColor);
+                break;
+            case 'racing':
+                createRacingDemo(scene, themeColor);
+                break;
+            case 'adventure':
+                createAdventureDemo(scene, themeColor);
+                break;
+            default:
+                // Fallback: plataformas simple
+                createPlatformerDemo(scene, themeColor);
+        }
+    }
+
+    function updateDemoScene(demoType) {
+        const scene = this;
+        // Llamar a la función de actualización específica si existe
+        if (scene._demoUpdate) {
+            scene._demoUpdate();
+        }
+    }
+
+    // ==================== IMPLEMENTACIONES DE CADA DEMO ====================
+
+    // 1. SOULS: esquivar y atacar
+    function createSoulsDemo(scene, theme) {
+        const w = 800, h = 450;
+        const player = scene.add.rectangle(400, 350, 32, 48, 0x00ff41).setStrokeStyle(2, 0xffd700);
+        scene.physics.add.existing(player);
+        player.body.setCollideWorldBounds(true);
+
+        let enemy = scene.add.rectangle(400, 150, 60, 60, 0x8b0000).setStrokeStyle(3, 0xffd700);
+        scene.physics.add.existing(enemy, true); // estático
+        let enemyHp = 5;
+        const enemyHpText = scene.add.text(400, 100, 'HP: ' + enemyHp, {
+            fontFamily: 'VT323', fontSize: '24px', fill: '#ffd700'
+        }).setOrigin(0.5);
+
+        let canAttack = false;
+        let attackCooldown = 0;
+        let enemyAttackTimer = 0;
+
+        scene.cursors = scene.input.keyboard.createCursorKeys();
+        scene.spaceKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+
+        scene._demoUpdate = () => {
+            if (player.body.velocity.x === 0 && !canAttack) {
+                // Movimiento lateral
+                if (scene.cursors.left.isDown) player.body.setVelocityX(-250);
+                else if (scene.cursors.right.isDown) player.body.setVelocityX(250);
+                else player.body.setVelocityX(0);
+            } else {
+                player.body.setVelocityX(0);
+            }
+
+            // Distancia al enemigo
+            const dist = Phaser.Math.Distance.Between(player.x, player.y, enemy.x, enemy.y);
+            canAttack = dist < 120;
+
+            // Ataque del jugador
+            if (Phaser.Input.Keyboard.JustDown(scene.spaceKey) && canAttack && attackCooldown <= 0) {
+                enemyHp--;
+                enemyHpText.setText('HP: ' + enemyHp);
+                attackCooldown = 500;
+                // Efecto visual
+                scene.add.circle(enemy.x, enemy.y, 30, 0xffd700, 0.5).setDepth(10);
+                scene.time.delayedCall(100, () => scene.children.list.filter(c => c.type === 'Arc' && c.radius === 30).forEach(c => c.destroy()));
+
+                if (enemyHp <= 0) {
+                    enemy.destroy();
+                    enemyHpText.setText('¡VICTORIA!');
+                    scene.add.text(400, 250, '¡ENEMIGO DERROTADO!', {
+                        fontFamily: 'Press Start 2P', fontSize: '20px', fill: '#00ff41'
+                    }).setOrigin(0.5);
+                }
+            }
+            if (attackCooldown > 0) attackCooldown -= 16;
+
+            // Ataque del enemigo (temblor)
+            if (enemy.active) {
+                enemyAttackTimer += 16;
+                if (enemyAttackTimer > 2000) {
+                    enemyAttackTimer = 0;
+                    // El enemigo "ataca": el jugador debe haberse movido
+                    if (dist < 80) {
+                        // Recibir daño: parpadeo rojo
+                        player.setFillStyle(0xff0000);
+                        scene.time.delayedCall(200, () => player.setFillStyle(0x00ff41));
+                    }
+                }
+            }
+        };
+    }
+
+    // 2. SHOOTER: mover y disparar
+    function createShooterDemo(scene, theme) {
+        const w = 800, h = 450;
+        const player = scene.add.rectangle(400, 400, 40, 30, 0x00bfff).setStrokeStyle(2, 0xffd700);
+        scene.physics.add.existing(player);
+        player.body.setCollideWorldBounds(true);
+
+        const bullets = scene.physics.add.group();
+        const enemies = scene.physics.add.group();
+
+        let score = 0;
+        const scoreText = scene.add.text(20, 20, 'PUNTOS: 0', { fontFamily: 'VT323', fontSize: '28px', fill: '#ffd700' });
+
+        scene.cursors = scene.input.keyboard.createCursorKeys();
+        scene.spaceKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+
+        scene.time.addEvent({
+            delay: 900,
+            callback: () => {
+                const x = Phaser.Math.Between(50, 750);
+                const enemy = scene.add.rectangle(x, -20, 30, 30, 0xff4500).setStrokeStyle(2, 0xffd700);
+                scene.physics.add.existing(enemy);
+                enemy.body.setVelocityY(Phaser.Math.Between(80, 180));
+                enemies.add(enemy);
+            },
+            loop: true
+        });
+
+        scene.physics.add.overlap(bullets, enemies, (bullet, enemy) => {
+            bullet.destroy();
+            enemy.destroy();
+            score += 10;
+            scoreText.setText('PUNTOS: ' + score);
+        });
+
+        scene.physics.add.overlap(player, enemies, () => {
+            scene.scene.pause();
+            scene.add.text(400, 225, '💀 GAME OVER', { fontFamily: 'Press Start 2P', fontSize: '24px', fill: '#8b0000' }).setOrigin(0.5);
+        });
+
+        scene._demoUpdate = () => {
+            if (scene.cursors.left.isDown) player.body.setVelocityX(-300);
+            else if (scene.cursors.right.isDown) player.body.setVelocityX(300);
+            else player.body.setVelocityX(0);
+
+            if (Phaser.Input.Keyboard.JustDown(scene.spaceKey)) {
+                const bullet = scene.add.rectangle(player.x, player.y - 20, 6, 16, 0xffff00);
+                scene.physics.add.existing(bullet);
+                bullet.body.setVelocityY(-500);
+                bullets.add(bullet);
+            }
+
+            enemies.getChildren().forEach(e => { if (e.y > 480) e.destroy(); });
+            bullets.getChildren().forEach(b => { if (b.y < -20) b.destroy(); });
+        };
+    }
+
+    // 3. PLATFORMER: saltar y esquivar pinchos
+    function createPlatformerDemo(scene, theme) {
+        const w = 800, h = 450;
+        const ground = scene.add.rectangle(400, 440, 800, 20, 0x556b2f);
+        scene.physics.add.existing(ground, true);
+
+        const player = scene.add.rectangle(100, 380, 30, 30, 0xff69b4).setStrokeStyle(2, 0xffd700);
+        scene.physics.add.existing(player);
+        player.body.setCollideWorldBounds(true);
+        scene.physics.add.collider(player, ground);
+
+        const spikes = scene.physics.add.group();
+        scene.time.addEvent({
+            delay: 1500,
+            callback: () => {
+                const spike = scene.add.triangle(Phaser.Math.Between(200, 750), 420, 0, 20, 15, 0, 30, 20, 0x8b0000).setStrokeStyle(2, 0xffd700);
+                scene.physics.add.existing(spike, true);
+                spikes.add(spike);
+            },
+            loop: true
+        });
+
+        scene.physics.add.overlap(player, spikes, () => {
+            scene.scene.pause();
+            scene.add.text(400, 200, '💀 GAME OVER', { fontFamily: 'Press Start 2P', fontSize: '24px', fill: '#8b0000' }).setOrigin(0.5);
+        });
+
+        scene.cursors = scene.input.keyboard.createCursorKeys();
+        scene.spaceKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+
+        scene._demoUpdate = () => {
+            if (scene.cursors.left.isDown) player.body.setVelocityX(-250);
+            else if (scene.cursors.right.isDown) player.body.setVelocityX(250);
+            else player.body.setVelocityX(0);
+
+            if (Phaser.Input.Keyboard.JustDown(scene.spaceKey) && player.body.blocked.down) {
+                player.body.setVelocityY(-450);
+            }
+        };
+    }
+
+    // 4. TURNBASED: elegir acción
+    function createTurnBasedDemo(scene, theme) {
+        const w = 800, h = 450;
+        scene.add.text(400, 100, 'COMBATE POR TURNOS', { fontFamily: 'Press Start 2P', fontSize: '18px', fill: '#ffd700' }).setOrigin(0.5);
+
+        let playerHp = 30, enemyHp = 30;
+        const playerHpText = scene.add.text(200, 200, 'TÚ: 30 HP', { fontFamily: 'VT323', fontSize: '28px', fill: '#00ff41' });
+        const enemyHpText = scene.add.text(550, 200, 'ENEMIGO: 30 HP', { fontFamily: 'VT323', fontSize: '28px', fill: '#ff4500' });
+
+        const actionText = scene.add.text(400, 300, 'Pulsa 1: ATACAR | 2: MAGIA | 3: CURAR', { fontFamily: 'VT323', fontSize: '24px', fill: '#a0a0b0' }).setOrigin(0.5);
+        const logText = scene.add.text(400, 380, '', { fontFamily: 'VT323', fontSize: '22px', fill: '#ffd700' }).setOrigin(0.5);
+
+        let playerTurn = true;
+
+        const keys = scene.input.keyboard.addKeys('ONE,TWO,THREE');
+
+        scene._demoUpdate = () => {
+            if (!playerTurn) return;
+
+            let action = null;
+            if (Phaser.Input.Keyboard.JustDown(keys.ONE)) action = 'attack';
+            if (Phaser.Input.Keyboard.JustDown(keys.TWO)) action = 'magic';
+            if (Phaser.Input.Keyboard.JustDown(keys.THREE)) action = 'heal';
+
+            if (action) {
+                playerTurn = false;
+                if (action === 'attack') {
+                    const dmg = Phaser.Math.Between(5, 12);
+                    enemyHp -= dmg;
+                    logText.setText(`¡Atacaste por ${dmg} de daño!`);
+                } else if (action === 'magic') {
+                    const dmg = Phaser.Math.Between(8, 18);
+                    enemyHp -= dmg;
+                    logText.setText(`¡Magia arcana! ${dmg} de daño.`);
+                } else if (action === 'heal') {
+                    const heal = Phaser.Math.Between(5, 10);
+                    playerHp = Math.min(30, playerHp + heal);
+                    logText.setText(`Te curaste ${heal} HP.`);
+                }
+
+                playerHpText.setText('TÚ: ' + playerHp + ' HP');
+                enemyHpText.setText('ENEMIGO: ' + Math.max(0, enemyHp) + ' HP');
+
+                if (enemyHp <= 0) {
+                    logText.setText('¡VICTORIA!');
+                    playerTurn = false;
+                    return;
+                }
+
+                // Turno del enemigo
+                scene.time.delayedCall(1000, () => {
+                    if (enemyHp > 0) {
+                        const dmg = Phaser.Math.Between(4, 10);
+                        playerHp -= dmg;
+                        playerHpText.setText('TÚ: ' + Math.max(0, playerHp) + ' HP');
+                        logText.setText(`El enemigo te atacó por ${dmg} de daño.`);
+                        if (playerHp <= 0) {
+                            logText.setText('💀 HAS SIDO DERROTADO...');
+                        } else {
+                            playerTurn = true;
+                        }
+                    }
+                });
+            }
+        };
+    }
+
+    // 5. STRATEGY: colocar torres
+    function createStrategyDemo(scene, theme) {
+        const w = 800, h = 450;
+        scene.add.text(400, 30, 'COLOCA TORRES CON CLIC', { fontFamily: 'Press Start 2P', fontSize: '14px', fill: '#ffd700' }).setOrigin(0.5);
+
+        const towers = scene.physics.add.staticGroup();
+        const enemies = scene.physics.add.group();
+
+        let money = 100;
+        const moneyText = scene.add.text(20, 80, 'ORO: 100', { fontFamily: 'VT323', fontSize: '28px', fill: '#ffd700' });
+
+        // Camino enemigo
+        const path = new Phaser.Curves.Path(0, 300);
+        path.lineTo(200, 300);
+        path.lineTo(200, 150);
+        path.lineTo(600, 150);
+        path.lineTo(600, 300);
+        path.lineTo(800, 300);
+
+        // Dibujar camino
+        const graphics = scene.add.graphics();
+        graphics.lineStyle(40, 0x333333);
+        path.draw(graphics);
+
+        scene.input.on('pointerdown', (pointer) => {
+            if (money >= 25 && pointer.y > 80 && pointer.y < 420) {
+                const tower = scene.add.rectangle(pointer.x, pointer.y, 30, 30, 0x00bfff).setStrokeStyle(2, 0xffd700);
+                scene.physics.add.existing(tower, true);
+                towers.add(tower);
+                money -= 25;
+                moneyText.setText('ORO: ' + money);
+            }
+        });
+
+        scene.time.addEvent({
+            delay: 1800,
+            callback: () => {
+                const enemy = scene.add.circle(0, 300, 15, 0xff4500);
+                scene.physics.add.existing(enemy);
+                enemies.add(enemy);
+                // Movimiento simple a lo largo del camino
+                scene.tweens.add({
+                    targets: enemy,
+                    x: 800,
+                    y: 300,
+                    duration: 8000,
+                    onComplete: () => enemy.destroy()
+                });
+            },
+            loop: true
+        });
+
+        scene._demoUpdate = () => {
+            // Las torres "disparan" visualmente si hay enemigos cerca
+            towers.getChildren().forEach(tower => {
+                enemies.getChildren().forEach(enemy => {
+                    if (Phaser.Math.Distance.Between(tower.x, tower.y, enemy.x, enemy.y) < 150) {
+                        // Línea de disparo
+                        const line = scene.add.line(0, 0, tower.x, tower.y, enemy.x, enemy.y, 0xffff00, 0.5);
+                        scene.time.delayedCall(100, () => line.destroy());
+                    }
+                });
+            });
+        };
+    }
+
+    // 6. FARMING: plantar y cosechar
+    function createFarmingDemo(scene, theme) {
+        const w = 800, h = 450;
+        scene.add.text(400, 30, 'HAZ CLIC EN LOS SURCOS PARA PLANTAR', { fontFamily: 'Press Start 2P', fontSize: '12px', fill: '#ffd700' }).setOrigin(0.5);
+
+        const plots = [];
+        for (let i = 0; i < 4; i++) {
+            const x = 150 + i * 160;
+            const plot = scene.add.rectangle(x, 250, 120, 100, 0x8b4513).setStrokeStyle(2, 0xffd700);
+            plot.setInteractive();
+            plot.state = 'empty'; // empty, growing, ready
+            plot.growth = 0;
+            plot.crop = null;
+            plots.push(plot);
+
+            plot.on('pointerdown', () => {
+                if (plot.state === 'empty') {
+                    plot.state = 'growing';
+                    plot.crop = scene.add.circle(x, 250, 20, 0x32cd32).setStrokeStyle(2, 0x006400);
+                    plot.growth = 0;
+                } else if (plot.state === 'ready') {
+                    plot.state = 'empty';
+                    if (plot.crop) { plot.crop.destroy(); plot.crop = null; }
+                    // Sumar puntos
+                    scene.add.text(x, 200, '+10', { fontFamily: 'VT323', fontSize: '28px', fill: '#00ff41' }).setOrigin(0.5);
+                    scene.time.delayedCall(500, () => scene.children.list.filter(c => c.text === '+10').forEach(c => c.destroy()));
+                }
+            });
+        }
+
+        scene.time.addEvent({
+            delay: 1000,
+            callback: () => {
+                plots.forEach(p => {
+                    if (p.state === 'growing') {
+                        p.growth += 1;
+                        if (p.crop) p.crop.setScale(0.5 + p.growth * 0.15);
+                        if (p.growth >= 4) {
+                            p.state = 'ready';
+                            if (p.crop) p.crop.setFillStyle(0xffd700);
+                        }
+                    }
+                });
+            },
+            loop: true
+        });
+
+        scene._demoUpdate = () => {};
+    }
+
+    // 7. SIMULATION: clics para generar recursos
+    function createSimulationDemo(scene, theme) {
+        const w = 800, h = 450;
+        let money = 0;
+        const moneyText = scene.add.text(400, 200, 'DINERO: 0 €', { fontFamily: 'Press Start 2P', fontSize: '20px', fill: '#ffd700' }).setOrigin(0.5);
+
+        const button = scene.add.rectangle(400, 320, 250, 60, 0x00bfff).setStrokeStyle(3, 0xffd700).setInteractive();
+        scene.add.text(400, 320, 'GENERAR INGRESOS', { fontFamily: 'Press Start 2P', fontSize: '12px', fill: '#000' }).setOrigin(0.5);
+
+        button.on('pointerdown', () => {
+            money += Phaser.Math.Between(10, 50);
+            moneyText.setText('DINERO: ' + money + ' €');
+            // Efecto
+            scene.add.text(400, 260, '+€', { fontFamily: 'VT323', fontSize: '32px', fill: '#00ff41' }).setOrigin(0.5);
+            scene.time.delayedCall(300, () => scene.children.list.filter(c => c.text === '+€').forEach(c => c.destroy()));
+        });
+
+        scene.add.text(400, 400, 'Haz clic en el botón para ganar dinero', { fontFamily: 'VT323', fontSize: '20px', fill: '#a0a0b0' }).setOrigin(0.5);
+
+        scene._demoUpdate = () => {};
+    }
+
+    // 8. PUZZLE: emparejar colores
+    function createPuzzleDemo(scene, theme) {
+        const w = 800, h = 450;
+        scene.add.text(400, 30, 'HAZ CLIC EN DOS BLOQUES DEL MISMO COLOR', { fontFamily: 'Press Start 2P', fontSize: '12px', fill: '#ffd700' }).setOrigin(0.5);
+
+        const colors = [0xff0000, 0x00ff00, 0x0000ff, 0xffff00];
+        const blocks = [];
+        let selected = null;
+        let matches = 0;
+
+        // Crear 8 bloques (4 pares)
+        for (let i = 0; i < 8; i++) {
+            const color = colors[Math.floor(i / 2)];
+            const block = scene.add.rectangle(150 + (i % 4) * 140, 150 + Math.floor(i / 4) * 120, 80, 80, color).setStrokeStyle(3, 0xffd700);
+            block.setInteractive();
+            block.matched = false;
+            block.colorVal = color;
+            block.on('pointerdown', () => {
+                if (block.matched || block === selected) return;
+                if (!selected) {
+                    selected = block;
+                    block.setStrokeStyle(5, 0xffffff);
+                } else {
+                    if (selected.colorVal === block.colorVal) {
+                        // Match
+                        selected.matched = true;
+                        block.matched = true;
+                        selected.setFillStyle(0x333333);
+                        block.setFillStyle(0x333333);
+                        matches++;
+                        if (matches >= 4) {
+                            scene.add.text(400, 380, '¡PUZLE RESUELTO!', { fontFamily: 'Press Start 2P', fontSize: '20px', fill: '#00ff41' }).setOrigin(0.5);
+                        }
+                    } else {
+                        selected.setStrokeStyle(3, 0xffd700);
+                    }
+                    selected = null;
+                }
+            });
+            blocks.push(block);
+        }
+
+        scene._demoUpdate = () => {};
+    }
+
+    // 9. SURVIVOR: esquivar con ataque automático
+    function createSurvivorDemo(scene, theme) {
+        const w = 800, h = 450;
+        const player = scene.add.circle(400, 225, 15, 0xff6347).setStrokeStyle(2, 0xffd700);
+        scene.physics.add.existing(player);
+        player.body.setCollideWorldBounds(true);
+
+        const enemies = scene.physics.add.group();
+        const bullets = scene.physics.add.group();
+
+        let score = 0;
+        const scoreText = scene.add.text(20, 20, 'PUNTOS: 0', { fontFamily: 'VT323', fontSize: '28px', fill: '#ffd700' });
+
+        scene.time.addEvent({
+            delay: 600,
+            callback: () => {
+                const angle = Phaser.Math.Between(0, 360);
+                const x = 400 + Math.cos(angle) * 400;
+                const y = 225 + Math.sin(angle) * 300;
+                const enemy = scene.add.circle(x, y, 12, 0x8b0000).setStrokeStyle(2, 0xffd700);
+                scene.physics.add.existing(enemy);
+                scene.physics.moveToObject(enemy, player, 80);
+                enemies.add(enemy);
+            },
+            loop: true
+        });
+
+        // Disparo automático
+        scene.time.addEvent({
+            delay: 800,
+            callback: () => {
+                if (!player.active) return;
+                // Buscar enemigo más cercano
+                let closest = null; let minDist = Infinity;
+                enemies.getChildren().forEach(e => {
+                    const d = Phaser.Math.Distance.Between(player.x, player.y, e.x, e.y);
+                    if (d < minDist) { minDist = d; closest = e; }
+                });
+                if (closest) {
+                    const bullet = scene.add.circle(player.x, player.y, 5, 0xffff00);
+                    scene.physics.add.existing(bullet);
+                    scene.physics.moveToObject(bullet, closest, 400);
+                    bullets.add(bullet);
+                    scene.time.delayedCall(1000, () => bullet.destroy());
+                }
+            },
+            loop: true
+        });
+
+        scene.physics.add.overlap(bullets, enemies, (b, e) => {
+            b.destroy(); e.destroy(); score += 10; scoreText.setText('PUNTOS: ' + score);
+        });
+
+        scene.physics.add.overlap(player, enemies, () => {
+            scene.scene.pause();
+            scene.add.text(400, 225, '💀 GAME OVER', { fontFamily: 'Press Start 2P', fontSize: '24px', fill: '#8b0000' }).setOrigin(0.5);
+        });
+
+        scene.cursors = scene.input.keyboard.createCursorKeys();
+
+        scene._demoUpdate = () => {
+            if (scene.cursors.left.isDown) player.body.setVelocityX(-200);
+            else if (scene.cursors.right.isDown) player.body.setVelocityX(200);
+            else player.body.setVelocityX(0);
+            if (scene.cursors.up.isDown) player.body.setVelocityY(-200);
+            else if (scene.cursors.down.isDown) player.body.setVelocityY(200);
+            else player.body.setVelocityY(0);
+        };
+    }
+
+    // 10. HORROR: esquivar en la oscuridad
+    function createHorrorDemo(scene, theme) {
+        const w = 800, h = 450;
+        scene.cameras.main.setBackgroundColor(0x000000);
+
+        const player = scene.add.circle(400, 225, 12, 0x00ff41);
+        scene.physics.add.existing(player);
+        player.body.setCollideWorldBounds(true);
+
+        const enemies = scene.physics.add.group();
+        scene.time.addEvent({
+            delay: 1200,
+            callback: () => {
+                const x = Phaser.Math.Between(50, 750);
+                const y = Phaser.Math.Between(50, 400);
+                const enemy = scene.add.circle(x, y, 10, 0x8b0000);
+                scene.physics.add.existing(enemy, true);
+                enemies.add(enemy);
+            },
+            loop: true
+        });
+
+        // Luz alrededor del jugador (círculo semitransparente)
+        const light = scene.add.circle(400, 225, 100, 0xffff00, 0.15);
+        light.setDepth(10);
+
+        scene.physics.add.overlap(player, enemies, () => {
+            scene.scene.pause();
+            scene.add.text(400, 225, '💀 HAS SIDO ATRAPADO', { fontFamily: 'Press Start 2P', fontSize: '20px', fill: '#ff0000' }).setOrigin(0.5);
+        });
+
+        scene.cursors = scene.input.keyboard.createCursorKeys();
+
+        scene._demoUpdate = () => {
+            if (scene.cursors.left.isDown) player.body.setVelocityX(-150);
+            else if (scene.cursors.right.isDown) player.body.setVelocityX(150);
+            else player.body.setVelocityX(0);
+            if (scene.cursors.up.isDown) player.body.setVelocityY(-150);
+            else if (scene.cursors.down.isDown) player.body.setVelocityY(150);
+            else player.body.setVelocityY(0);
+
+            light.x = player.x;
+            light.y = player.y;
+        };
+    }
+
+    // 11. RACING: esquivar obstáculos
+    function createRacingDemo(scene, theme) {
+        const w = 800, h = 450;
+        const player = scene.add.rectangle(400, 400, 40, 60, 0xffd700).setStrokeStyle(2, 0xff0000);
+        scene.physics.add.existing(player);
+        player.body.setCollideWorldBounds(true);
+
+        const obstacles = scene.physics.add.group();
+        scene.time.addEvent({
+            delay: 800,
+            callback: () => {
+                const x = Phaser.Math.Between(50, 750);
+                const obs = scene.add.rectangle(x, -50, 50, 50, 0x8b0000).setStrokeStyle(2, 0xffd700);
+                scene.physics.add.existing(obs);
+                obs.body.setVelocityY(300);
+                obstacles.add(obs);
+            },
+            loop: true
+        });
+
+        scene.physics.add.overlap(player, obstacles, () => {
+            scene.scene.pause();
+            scene.add.text(400, 225, '💥 CHOQUE', { fontFamily: 'Press Start 2P', fontSize: '24px', fill: '#ff0000' }).setOrigin(0.5);
+        });
+
+        scene.cursors = scene.input.keyboard.createCursorKeys();
+
+        scene._demoUpdate = () => {
+            if (scene.cursors.left.isDown) player.body.setVelocityX(-350);
+            else if (scene.cursors.right.isDown) player.body.setVelocityX(350);
+            else player.body.setVelocityX(0);
+        };
+    }
+
+    // 12. ADVENTURE: recoger objetos
+    function createAdventureDemo(scene, theme) {
+        const w = 800, h = 450;
+        const player = scene.add.rectangle(400, 225, 30, 30, 0x00ff41).setStrokeStyle(2, 0xffd700);
+        scene.physics.add.existing(player);
+        player.body.setCollideWorldBounds(true);
+
+        const items = scene.physics.add.group();
+        let collected = 0;
+        const scoreText = scene.add.text(20, 20, 'OBJETOS: 0/5', { fontFamily: 'VT323', fontSize: '28px', fill: '#ffd700' });
+
+        for (let i = 0; i < 5; i++) {
+            const x = Phaser.Math.Between(100, 700);
+            const y = Phaser.Math.Between(100, 350);
+            const item = scene.add.circle(x, y, 12, 0xffd700).setStrokeStyle(2, 0xffff00);
+            scene.physics.add.existing(item);
+            items.add(item);
+        }
+
+        scene.physics.add.overlap(player, items, (p, item) => {
+            item.destroy();
+            collected++;
+            scoreText.setText('OBJETOS: ' + collected + '/5');
+            if (collected >= 5) {
+                scene.add.text(400, 380, '¡EXPLORACIÓN COMPLETADA!', { fontFamily: 'Press Start 2P', fontSize: '18px', fill: '#00ff41' }).setOrigin(0.5);
+            }
+        });
+
+        scene.cursors = scene.input.keyboard.createCursorKeys();
+
+        scene._demoUpdate = () => {
+            if (scene.cursors.left.isDown) player.body.setVelocityX(-250);
+            else if (scene.cursors.right.isDown) player.body.setVelocityX(250);
+            else player.body.setVelocityX(0);
+            if (scene.cursors.up.isDown) player.body.setVelocityY(-250);
+            else if (scene.cursors.down.isDown) player.body.setVelocityY(250);
+            else player.body.setVelocityY(0);
+        };
+    }
+
+    // ==================== CERRAR DEMO ====================
+    function closeDemo() {
+        document.getElementById('demoModal').classList.remove('active');
+        if (phaserGame) {
+            phaserGame.destroy(true);
+            phaserGame = null;
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDemo();
+    });
+
+    document.getElementById('demoModal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('demoModal')) closeDemo();
+    });
+
+    // ==================== INICIALIZACIÓN ====================
+    renderGames();
+</script>
+
+</body>
+</html>
